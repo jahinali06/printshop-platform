@@ -1,14 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { use, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { mockProducts } from '@/lib/mock-data';
 import { useCart } from '@/contexts/cart-context';
 
-export default function ProductDetailPage({ params }: { params: { slug: string } }) {
+export default function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params);
   const router = useRouter();
   const { addItem } = useCart();
   const [product, setProduct] = useState<any>(null);
@@ -19,7 +20,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
 
   useEffect(() => {
     fetchProduct();
-  }, [params.slug]);
+  }, [slug]);
 
   const fetchProduct = async () => {
     setIsLoading(true);
@@ -29,7 +30,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
       // Simulate API delay
       await new Promise(resolve => setTimeout(resolve, 500));
 
-      const data = mockProducts.find(p => p.slug === params.slug);
+      const data = mockProducts.find(p => p.slug === slug);
 
       if (!data) {
         throw new Error('Product not found');
@@ -126,10 +127,14 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
             <span>/</span>
             <Link href="/products" className="hover:text-primary">Products</Link>
             <span>/</span>
-            <Link href={`/products/${product.category.toLowerCase().replace(/\s+/g, '-')}`} className="hover:text-primary">
-              {product.category}
-            </Link>
-            <span>/</span>
+            {product.category && (
+              <>
+                <Link href={`/products/${product.category.slug}`} className="hover:text-primary">
+                  {product.category.name}
+                </Link>
+                <span>/</span>
+              </>
+            )}
             <span className="text-gray-900 font-medium">{product.name}</span>
           </nav>
         </div>
@@ -253,8 +258,8 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
 
               {/* Product Info */}
               {product.requiresArtwork && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                  <p className="text-sm text-blue-800">
+                <div className="bg-light-bg border border-accent/40 rounded-lg p-4 mb-6">
+                  <p className="text-sm text-gray-800">
                     <strong>📄 Artwork Required:</strong> This product requires you to upload print-ready artwork during checkout.
                   </p>
                 </div>

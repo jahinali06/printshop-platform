@@ -140,14 +140,14 @@ export default function DashboardPage() {
               </div>
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="text-sm text-neutral-dark mb-1">Active Orders</div>
-                <div className="font-heading text-3xl font-bold text-accent">
+                <div className="font-heading text-3xl font-bold text-primary">
                   {stats.activeOrders}
                 </div>
               </div>
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="text-sm text-neutral-dark mb-1">Total Spent</div>
                 <div className="font-heading text-3xl font-bold text-primary-dark">
-                  £{stats.totalSpent.toFixed(2)}
+                  Â£{stats.totalSpent.toFixed(2)}
                 </div>
               </div>
               <div className="bg-white rounded-lg shadow-sm p-6">
@@ -168,7 +168,7 @@ export default function DashboardPage() {
                   href="/dashboard/orders"
                   className="text-primary hover:text-primary-dark font-medium transition-colors"
                 >
-                  View All →
+                  View All â†’
                 </Link>
               </div>
 
@@ -198,14 +198,14 @@ export default function DashboardPage() {
                             month: 'long',
                             year: 'numeric',
                           })}
-                          {' • '}
+                          {' â€¢ '}
                           {order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
                         <div className="text-right">
                           <div className="font-semibold text-primary-dark">
-                            £{order.total.toFixed(2)}
+                            Â£{order.total.toFixed(2)}
                           </div>
                         </div>
                         <Link
@@ -274,7 +274,7 @@ export default function DashboardPage() {
                 >
                   <div className="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center group-hover:bg-accent/20 transition-colors">
                     <svg
-                      className="w-6 h-6 text-accent"
+                      className="w-6 h-6 text-primary"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"

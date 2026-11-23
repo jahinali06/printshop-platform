@@ -1,8 +1,7 @@
 import Link from 'next/link';
+import { CurrentYear } from './current-year';
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
-
   const footerLinks = {
     'Products': [
       { name: 'Business Printing', href: '/products/business-printing' },
@@ -44,7 +43,7 @@ export function Footer() {
               <div className="w-10 h-10 bg-gradient-to-br from-accent to-primary rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-xl">P</span>
               </div>
-              <span className="font-heading font-bold text-xl">PrintShop</span>
+              <span className="font-heading font-bold text-xl">PrintBaskets</span>
             </div>
             <p className="text-white/80 text-sm mb-4">
               Professional printing services and custom products for businesses and individuals.
@@ -88,7 +87,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
           <p className="text-white/60 text-sm">
-            © {currentYear} PrintShop Platform. All rights reserved.
+            © <CurrentYear /> PrintBaskets. All rights reserved.
           </p>
           <div className="flex space-x-6">
             <Link href="/privacy" className="text-white/60 hover:text-white text-sm transition-colors">

@@ -13,7 +13,7 @@ export const mockProducts = [
     requiresArtwork: true,
     category: { id: '1', name: 'Business Stationery', slug: 'business-stationery' },
     images: [
-      { id: '1', url: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800', alt: 'Business Cards' }
+      { id: '1', url: 'https://images.unsplash.com/photo-1599590984817-0c15f31b1fa5?w=800', alt: 'Business Cards' }
     ],
     options: [
       {
@@ -51,7 +51,7 @@ export const mockProducts = [
     requiresArtwork: true,
     category: { id: '2', name: 'Marketing Materials', slug: 'marketing-materials' },
     images: [
-      { id: '2', url: 'https://images.unsplash.com/photo-1546975490-e8b92a360b24?w=800', alt: 'Flyers' }
+      { id: '2', url: 'https://images.unsplash.com/photo-1658863025658-4a259cc68fc9?w=800', alt: 'Flyers' }
     ],
     options: [
       {
@@ -129,7 +129,7 @@ export const mockProducts = [
     requiresArtwork: true,
     category: { id: '4', name: 'Large Format Printing', slug: 'large-format' },
     images: [
-      { id: '4', url: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=800', alt: 'Banners' }
+      { id: '4', url: 'https://images.unsplash.com/photo-1543487945-139a97f387d5?w=800', alt: 'Banners' }
     ],
     options: [
       {
@@ -204,7 +204,7 @@ export const mockProducts = [
     requiresArtwork: true,
     category: { id: '1', name: 'Business Stationery', slug: 'business-stationery' },
     images: [
-      { id: '6', url: 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=800', alt: 'Letterheads' }
+      { id: '6', url: 'https://images.unsplash.com/photo-1776762249712-430700fed7a3?w=800', alt: 'Letterheads' }
     ],
     options: [
       {

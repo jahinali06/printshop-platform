@@ -1,6 +1,10 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+# pnpm settings live here (not .npmrc) so npm/npx don't warn about unknown config.
+strictPeerDependencies: false
+autoInstallPeers: true
+shamefullyHoist: true
 allowBuilds:
   '@embedded-postgres/windows-x64': true
   '@prisma/client': true

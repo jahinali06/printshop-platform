@@ -11,7 +11,7 @@ export function Badge({ className, variant = 'default', ...props }: BadgeProps) 
     success: 'bg-success/10 text-success',
     warning: 'bg-warning/10 text-warning',
     error: 'bg-error/10 text-error',
-    info: 'bg-info/10 text-info',
+    info: 'bg-accent/15 text-primary',
   };
 
   return (

@@ -1,11 +1,12 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { PRODUCT_CATEGORIES } from '@/lib/constants';
 
 export default function HomePage() {
   return (
     <main className="flex-1">
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary-dark via-primary to-accent py-20 px-6 text-white">
+      <section className="bg-gradient-to-br from-primary-dark via-primary-dark to-primary py-20 px-6 text-white">
         <div className="container mx-auto max-w-6xl">
           <div className="max-w-3xl">
             <h1 className="font-heading text-5xl md:text-6xl font-bold mb-6 leading-tight">
@@ -17,13 +18,13 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-4">
               <Link
                 href="/products"
-                className="inline-flex items-center justify-center px-8 py-4 bg-white text-primary-dark font-semibold rounded-lg hover:bg-gray-50 transition-colors"
+                className="inline-flex items-center justify-center px-8 py-4 bg-accent text-primary-dark font-semibold rounded-lg hover:bg-accent/90 transition-colors"
               >
                 Browse Products
               </Link>
               <Link
                 href="/design"
-                className="inline-flex items-center justify-center px-8 py-4 border-2 border-white text-white font-semibold rounded-lg hover:bg-white/10 transition-colors"
+                className="inline-flex items-center justify-center px-8 py-4 border-2 border-accent text-accent font-semibold rounded-lg hover:bg-accent/10 transition-colors"
               >
                 Start Designing
               </Link>
@@ -49,19 +50,25 @@ export default function HomePage() {
               <Link
                 key={category.id}
                 href={`/products/${category.slug}`}
-                className="group bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-all border border-gray-200 hover:border-primary"
+                className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all border border-gray-200 hover:border-primary"
               >
-                <div className="mb-4">
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                    <span className="text-2xl">📄</span>
-                  </div>
+                <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
+                  <Image
+                    src={category.image}
+                    alt={category.name}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
                 </div>
-                <h3 className="font-heading text-xl font-semibold text-gray-900 mb-2 group-hover:text-primary transition-colors">
-                  {category.name}
-                </h3>
-                <p className="text-gray-600">
-                  {category.description}
-                </p>
+                <div className="p-6">
+                  <h3 className="font-heading text-xl font-semibold text-gray-900 mb-2 group-hover:text-primary transition-colors">
+                    {category.name}
+                  </h3>
+                  <p className="text-gray-600">
+                    {category.description}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
@@ -117,13 +124,13 @@ export default function HomePage() {
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               href="/register"
-              className="inline-flex items-center justify-center px-8 py-4 bg-accent text-white font-semibold rounded-lg hover:bg-accent/90 transition-colors"
+              className="inline-flex items-center justify-center px-8 py-4 bg-accent text-primary-dark font-semibold rounded-lg hover:bg-accent/90 transition-colors"
             >
               Create Account
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center justify-center px-8 py-4 border-2 border-white text-white font-semibold rounded-lg hover:bg-white/10 transition-colors"
+              className="inline-flex items-center justify-center px-8 py-4 border-2 border-accent text-accent font-semibold rounded-lg hover:bg-accent/10 transition-colors"
             >
               Sign In
             </Link>

@@ -24,7 +24,7 @@ export function Header() {
               <span className="text-white font-bold text-xl">P</span>
             </div>
             <span className="font-heading font-bold text-xl text-gray-900 hidden sm:block">
-              PrintShop
+              PrintBaskets
             </span>
           </Link>
 
@@ -144,7 +144,7 @@ export function Header() {
             >
               <ShoppingCart className="w-5 h-5 text-gray-700" />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-accent text-white text-xs font-bold rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-accent text-primary-dark text-xs font-bold rounded-full flex items-center justify-center">
                   {itemCount}
                 </span>
               )}
