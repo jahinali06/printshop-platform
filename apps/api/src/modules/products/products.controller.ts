@@ -14,7 +14,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { ProductStatus } from '@printshop/database';
+import { ProductStatus } from '@printbaskets/database';
 
 @ApiTags('products')
 @Controller('products')

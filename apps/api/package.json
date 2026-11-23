@@ -1,7 +1,7 @@
 {
-  "name": "@printshop/api",
+  "name": "@printbaskets/api",
   "version": "1.0.0",
-  "description": "PrintShop Platform API",
+  "description": "PrintBaskets API",
   "private": true,
   "scripts": {
     "build": "nest build",
@@ -28,7 +28,7 @@
     "@nestjs/jwt": "^12.0.0",
     "@nestjs/bullmq": "^12.0.2",
     "@nestjs/serve-static": "^5.0.0",
-    "@printshop/database": "workspace:*",
+    "@printbaskets/database": "workspace:*",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",

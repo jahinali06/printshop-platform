@@ -153,7 +153,7 @@
 
 ### Database
 - [x] Database seed script with:
-  - [x] Admin user (admin@printshop.com / admin123)
+  - [x] Admin user (admin@printbaskets.co.uk / admin123)
   - [x] Product categories (6)
   - [x] Sample products (6 fully configured)
   - [x] Product options and variants

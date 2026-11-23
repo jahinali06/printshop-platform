@@ -1,4 +1,4 @@
-# PrintShop Platform
+# PrintBaskets
 
 A fully functional e-commerce platform for online printing and dropshipping, built with modern technologies.
 
@@ -108,7 +108,7 @@ cp apps/web/.env.example apps/web/.env
 Quick setup:
 ```bash
 # Create PostgreSQL database (see guide for details)
-createdb printshop
+createdb printbaskets
 
 # Run migrations
 cd packages/database
@@ -135,11 +135,11 @@ pnpm dev
 
 ### Database Management
 
-- `pnpm --filter @printshop/database db:generate` - Generate Prisma client
-- `pnpm --filter @printshop/database db:push` - Push schema to database
-- `pnpm --filter @printshop/database db:migrate` - Run migrations
-- `pnpm --filter @printshop/database db:studio` - Open Prisma Studio
-- `pnpm --filter @printshop/database db:seed` - Seed database
+- `pnpm --filter @printbaskets/database db:generate` - Generate Prisma client
+- `pnpm --filter @printbaskets/database db:push` - Push schema to database
+- `pnpm --filter @printbaskets/database db:migrate` - Run migrations
+- `pnpm --filter @printbaskets/database db:studio` - Open Prisma Studio
+- `pnpm --filter @printbaskets/database db:seed` - Seed database
 
 ## Documentation
 

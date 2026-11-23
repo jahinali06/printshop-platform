@@ -2,7 +2,7 @@
 
 ## Overview
 
-The PrintShop Platform uses PostgreSQL as its primary database, managed through Prisma ORM. The schema is designed to support:
+The PrintBaskets uses PostgreSQL as its primary database, managed through Prisma ORM. The schema is designed to support:
 - Multi-tenant business accounts
 - Complex product configurations
 - Multi-supplier fulfillment
@@ -487,7 +487,7 @@ Seed data includes:
 - Pricing rules
 
 ```bash
-npx pnpm --filter @printshop/database db:seed
+npx pnpm --filter @printbaskets/database db:seed
 ```
 
 ## Backup & Recovery

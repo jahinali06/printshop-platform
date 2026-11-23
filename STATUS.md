@@ -1,4 +1,4 @@
-# PrintShop Platform - Current Status
+# PrintBaskets - Current Status
 
 **Generated:** 2026-11-17
 **Phase:** 1 - Foundation (95% Complete)
@@ -139,9 +139,9 @@ brew install postgresql@15
 
 **Option B: Docker**
 ```bash
-docker run --name printshop-db \
+docker run --name printbaskets-db \
   -e POSTGRES_PASSWORD=password \
-  -e POSTGRES_DB=printshop \
+  -e POSTGRES_DB=printbaskets \
   -p 5432:5432 \
   -d postgres:15
 ```
@@ -150,7 +150,7 @@ docker run --name printshop-db \
 
 Edit `packages/database/.env`:
 ```env
-DATABASE_URL="postgresql://postgres:password@localhost:5432/printshop?schema=public"
+DATABASE_URL="postgresql://postgres:password@localhost:5432/printbaskets?schema=public"
 ```
 
 ### Step 3: Initialize Database

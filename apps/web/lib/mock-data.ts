@@ -234,7 +234,7 @@ export const mockProducts = [
 
 export const mockUser = {
   id: 'user-1',
-  email: 'admin@printshop.com',
+  email: 'admin@printbaskets.co.uk',
   firstName: 'Admin',
   lastName: 'User',
   role: 'ADMIN',

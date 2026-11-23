@@ -1,6 +1,6 @@
 # Database Setup Guide
 
-This guide will walk you through setting up PostgreSQL for the PrintShop application.
+This guide will walk you through setting up PostgreSQL for the PrintBaskets application.
 
 ## Prerequisites
 
@@ -47,19 +47,19 @@ Create the database and user:
 
 ```sql
 -- Create a new database
-CREATE DATABASE printshop;
+CREATE DATABASE printbaskets;
 
 -- Create a user with password
-CREATE USER printshop_user WITH PASSWORD 'your_secure_password';
+CREATE USER printbaskets_user WITH PASSWORD 'your_secure_password';
 
 -- Grant all privileges on the database to the user
-GRANT ALL PRIVILEGES ON DATABASE printshop TO printshop_user;
+GRANT ALL PRIVILEGES ON DATABASE printbaskets TO printbaskets_user;
 
 -- Connect to the database
-\c printshop
+\c printbaskets
 
 -- Grant schema privileges (PostgreSQL 15+)
-GRANT ALL ON SCHEMA public TO printshop_user;
+GRANT ALL ON SCHEMA public TO printbaskets_user;
 
 -- Exit psql
 \q
@@ -73,7 +73,7 @@ Create `.env` file in `apps/api/`:
 
 ```env
 # Database
-DATABASE_URL="postgresql://printshop_user:your_secure_password@localhost:5432/printshop?schema=public"
+DATABASE_URL="postgresql://printbaskets_user:your_secure_password@localhost:5432/printbaskets?schema=public"
 
 # JWT Authentication
 JWT_SECRET="your-super-secret-jwt-key-change-this-in-production"
@@ -85,7 +85,7 @@ JWT_REFRESH_EXPIRES_IN="7d"
 AWS_REGION="eu-west-2"
 AWS_ACCESS_KEY_ID="your-aws-access-key"
 AWS_SECRET_ACCESS_KEY="your-aws-secret-key"
-AWS_S3_BUCKET="printshop-uploads"
+AWS_S3_BUCKET="printbaskets-uploads"
 
 # Stripe (for payments)
 STRIPE_SECRET_KEY="sk_test_..."
@@ -110,7 +110,7 @@ NEXT_PUBLIC_API_URL="http://localhost:3001"
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="pk_test_..."
 
 # AWS S3 (public URLs)
-NEXT_PUBLIC_AWS_S3_BUCKET="printshop-uploads"
+NEXT_PUBLIC_AWS_S3_BUCKET="printbaskets-uploads"
 NEXT_PUBLIC_AWS_REGION="eu-west-2"
 ```
 
@@ -143,7 +143,7 @@ Apply the schema to your database:
 npx pnpm prisma migrate dev --name init
 
 # Or from project root
-npx pnpm --filter @printshop/database prisma migrate dev --name init
+npx pnpm --filter @printbaskets/database prisma migrate dev --name init
 ```
 
 This will:
@@ -160,11 +160,11 @@ Populate the database with sample data:
 npx pnpm prisma db seed
 
 # Or from project root
-npx pnpm --filter @printshop/database prisma db seed
+npx pnpm --filter @printbaskets/database prisma db seed
 ```
 
 This will create:
-- 1 admin user (email: `admin@printshop.com`, password: `admin123`)
+- 1 admin user (email: `admin@printbaskets.co.uk`, password: `admin123`)
 - 6 product categories
 - 6 sample products with options and variants
 - Sample pricing rules
@@ -213,7 +213,7 @@ You should be able to log in with the seeded admin account.
 **Solution**: Run migrations again:
 
 ```bash
-npx pnpm --filter @printshop/database prisma migrate reset
+npx pnpm --filter @printbaskets/database prisma migrate reset
 ```
 
 This will drop the database, recreate it, and run all migrations.
@@ -223,7 +223,7 @@ This will drop the database, recreate it, and run all migrations.
 **Solution**: Make sure you created the PostgreSQL user:
 
 ```sql
-CREATE USER printshop_user WITH PASSWORD 'your_password';
+CREATE USER printbaskets_user WITH PASSWORD 'your_password';
 ```
 
 ### Issue: "Could not connect to localhost:5432"
@@ -249,12 +249,12 @@ sudo systemctl start postgresql
 sudo -u postgres psql
 
 -- Connect to your database
-\c printshop
+\c printbaskets
 
 -- Grant privileges
-GRANT ALL ON SCHEMA public TO printshop_user;
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO printshop_user;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO printshop_user;
+GRANT ALL ON SCHEMA public TO printbaskets_user;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO printbaskets_user;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO printbaskets_user;
 ```
 
 ## Database Schema Overview
@@ -326,7 +326,7 @@ npx pnpm prisma migrate status
 
 1. **Start Development**: Run `npx pnpm dev` to start both frontend and backend
 2. **Test API**: Visit `http://localhost:3001/api` to see Swagger documentation
-3. **Login**: Use `admin@printshop.com` / `admin123` to test authentication
+3. **Login**: Use `admin@printbaskets.co.uk` / `admin123` to test authentication
 4. **Explore Data**: Open Prisma Studio to browse seeded products
 
 ## Production Deployment
@@ -342,7 +342,7 @@ For production deployment:
 Example production DATABASE_URL:
 
 ```env
-DATABASE_URL="postgresql://user:password@db-host.region.provider.com:5432/printshop?sslmode=require&connection_limit=5"
+DATABASE_URL="postgresql://user:password@db-host.region.provider.com:5432/printbaskets?sslmode=require&connection_limit=5"
 ```
 
 ## Security Best Practices

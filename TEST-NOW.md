@@ -233,9 +233,9 @@ Take screenshots of:
 1. **Set up PostgreSQL:**
    ```bash
    # Docker (easiest)
-   docker run --name printshop-db \
+   docker run --name printbaskets-db \
      -e POSTGRES_PASSWORD=password \
-     -e POSTGRES_DB=printshop \
+     -e POSTGRES_DB=printbaskets \
      -p 5432:5432 \
      -d postgres:15
    ```
