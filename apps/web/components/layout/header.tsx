@@ -151,11 +151,11 @@ export function Header() {
               )}
             </Link>
 
-            {/* Get Started Button (Desktop) */}
+            {/* Create account button (desktop) */}
             {!isAuthenticated && (
               <div className="hidden lg:block">
                 <Button asChild size="sm">
-                  <Link href="/register">Get Started</Link>
+                  <Link href="/register">Create account</Link>
                 </Button>
               </div>
             )}
@@ -217,7 +217,7 @@ export function Header() {
                 </Link>
                 <Button asChild className="w-full">
                   <Link href="/register" onClick={() => setMobileMenuOpen(false)}>
-                    Get Started
+                    Create an account
                   </Link>
                 </Button>
               </div>

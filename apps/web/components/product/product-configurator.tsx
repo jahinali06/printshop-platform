@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronLeft, Info, CalendarDays, Leaf, Check } from 'lucide-react';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { ChevronDown, ChevronLeft, Info, CalendarDays, Leaf, Check, Pencil } from 'lucide-react';
 import { cn, slugId } from '@/lib/utils';
 import { useCart } from '@/contexts/cart-context';
 import type { Choice, LabelPhoto, OptionGroup, Product } from '@/lib/catalogue/types';
@@ -52,7 +53,8 @@ export function ProductConfigurator({
   categoryName: string;
   related: RelatedCard[];
 }) {
-  const { addItem } = useCart();
+  const { addItem, replaceItem, items: cartItems } = useCart();
+  const router = useRouter();
   const [selection, setSelection] = useState<Selection>(() => defaultSelection(product.options));
   const [quantity, setQuantity] = useState(product.defaultQuantity);
   const [deliveryId, setDeliveryId] = useState(product.delivery[0].id);
@@ -67,6 +69,29 @@ export function ProductConfigurator({
 
   // Dates depend on the visitor's clock, so work them out in the browser only.
   useEffect(() => setNow(new Date()), []);
+
+  // Opened from the basket's "Edit options" link (?edit=<basket line>): fill in that item's choices.
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editLoaded = useRef(false);
+  useEffect(() => {
+    if (editLoaded.current) return;
+    const id = new URLSearchParams(window.location.search).get('edit');
+    if (!id) return;
+    // The basket is read from storage after the first render, so wait until the item shows up.
+    const item = cartItems.find((i) => i.id === id && i.productId === product.slug && i.config);
+    if (!item?.config) return;
+    editLoaded.current = true;
+    const { selection: saved, quantity: savedQty, deliveryId: savedDelivery } = item.config;
+    // Keep only choices that still exist for this product.
+    const next = defaultSelection(product.options);
+    for (const g of product.options) {
+      if (g.choices.some((c) => c.id === saved[g.id])) next[g.id] = saved[g.id];
+    }
+    setSelection(next);
+    if (product.runs.some((r) => r.quantity === savedQty)) setQuantity(savedQty);
+    if (product.delivery.some((d) => d.id === savedDelivery)) setDeliveryId(savedDelivery);
+    setEditingId(id);
+  }, [cartItems, product]);
 
   const choose = (groupId: string, choiceId: string) => {
     setSelection((s) => ({ ...s, [groupId]: choiceId }));
@@ -105,7 +130,7 @@ export function ProductConfigurator({
   summary.Delivery = chosenDate ? `${delivery.label}, ${shortDate(chosenDate)}` : delivery.label;
 
   const handleAddToCart = () => {
-    addItem({
+    const line = {
       productId: product.slug,
       name: product.name,
       slug: product.slug,
@@ -114,7 +139,14 @@ export function ProductConfigurator({
       price: total,
       image: product.image,
       options: summary,
-    });
+      config: { selection, quantity, deliveryId },
+    };
+    if (editingId && cartItems.some((i) => i.id === editingId)) {
+      replaceItem(editingId, line);
+      router.push('/cart');
+      return;
+    }
+    addItem(line);
     setAdded(true);
   };
 
@@ -346,11 +378,18 @@ export function ProductConfigurator({
               <span className="ml-3 text-sm text-gray-500">({gbp(total * (1 + VAT_RATE))} incl. VAT)</span>
             </p>
 
+            {editingId && (
+              <p className="mt-4 flex items-center gap-2 rounded-md bg-light-bg px-4 py-3 text-sm text-gray-800">
+                <Pencil className="h-4 w-4 text-primary" />
+                You are editing an item in your basket.
+                <Link href="/cart" className="ml-auto font-medium text-primary underline">Cancel</Link>
+              </p>
+            )}
             <button
               onClick={handleAddToCart}
               className="mt-4 w-full rounded-md bg-primary py-3.5 text-lg font-semibold text-white transition-colors hover:bg-primary-dark"
             >
-              Add to cart
+              {editingId ? 'Update basket' : 'Add to cart'}
             </button>
             {added && (
               <p className="mt-3 flex items-center gap-2 text-sm text-success">

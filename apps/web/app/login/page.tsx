@@ -105,6 +105,14 @@ export default function LoginPage() {
             </Button>
           </form>
 
+          {/* New customers: make the sign-up page easy to find */}
+          <div className="mt-6 border-t border-gray-200 pt-6 text-center">
+            <p className="mb-3 text-sm text-gray-600">New to PrintBaskets?</p>
+            <Button asChild variant="outline" size="lg" className="w-full">
+              <Link href="/register">Create an account</Link>
+            </Button>
+          </div>
+
           <div className="mt-6">
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
