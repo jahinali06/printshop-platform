@@ -1,7 +1,7 @@
 {
   "name": "@printbaskets/api",
   "version": "1.0.0",
-  "description": "PrintBaskets API",
+  "description": "PrintBasket API",
   "private": true,
   "scripts": {
     "build": "nest build",

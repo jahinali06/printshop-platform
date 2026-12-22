@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🚀 PrintBaskets - Quick Start"
+echo "🚀 PrintBasket - Quick Start"
 echo "===================================="
 echo ""
 

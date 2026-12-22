@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ContentPage, Section } from '@/components/layout/content-page';
 
 export const metadata: Metadata = {
-  title: 'Print Advice | PrintBaskets',
+  title: 'Print Advice | PrintBasket',
   description: 'Practical print advice: choosing paper weight, preparing artwork, gloss vs matte and more.',
 };
 

@@ -40,7 +40,7 @@ const toUser = (u: AuthUser): User => ({
 });
 
 /**
- * Signs people in against the PrintBaskets API (which checks the database).
+ * Signs people in against the PrintBasket API (which checks the database).
  * The user is kept in localStorage so the header shows them straight away, and is
  * re-checked with the API on load; an expired login is renewed with the refresh token.
  */

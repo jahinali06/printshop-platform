@@ -4,8 +4,8 @@ import { ContentPage, LinkCards, Section } from '@/components/layout/content-pag
 import { EnquiryForm } from '@/components/forms/enquiry-form';
 
 export const metadata: Metadata = {
-  title: 'Business Accounts | PrintBaskets',
-  description: 'Business accounts, trade pricing, reseller dropshipping and API access from PrintBaskets.',
+  title: 'Business Accounts | PrintBasket',
+  description: 'Business accounts, trade pricing, reseller dropshipping and API access from PrintBasket.',
 };
 
 export default function BusinessPage() {

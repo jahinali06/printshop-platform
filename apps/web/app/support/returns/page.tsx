@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { ContentPage, Section } from '@/components/layout/content-page';
 
 export const metadata: Metadata = {
-  title: 'Returns & Refunds | PrintBaskets',
-  description: 'What to do if something is wrong with your PrintBaskets order.',
+  title: 'Returns & Refunds | PrintBasket',
+  description: 'What to do if something is wrong with your PrintBasket order.',
 };
 
 export default function ReturnsPage() {

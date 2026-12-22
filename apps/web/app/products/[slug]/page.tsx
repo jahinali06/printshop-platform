@@ -10,8 +10,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/products/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug);
-  if (!product) return { title: 'Product not found | PrintBaskets' };
-  return { title: `${product.name} | PrintBaskets`, description: product.blurb };
+  if (!product) return { title: 'Product not found | PrintBasket' };
+  return { title: `${product.name} | PrintBasket`, description: product.blurb };
 }
 
 export default async function ProductPage({ params }: PageProps<'/products/[slug]'>) {

@@ -1,4 +1,4 @@
-# PrintBaskets
+# PrintBasket
 
 A fully functional e-commerce platform for online printing and dropshipping, built with modern technologies.
 

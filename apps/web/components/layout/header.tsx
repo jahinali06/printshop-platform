@@ -37,7 +37,7 @@ export function Header() {
               <span className="text-white font-bold text-xl">P</span>
             </div>
             <span className="font-heading font-bold text-xl text-gray-900 hidden sm:block">
-              PrintBaskets
+              PrintBasket
             </span>
           </Link>
 

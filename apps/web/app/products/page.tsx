@@ -4,7 +4,7 @@ import { ProductCard } from '@/components/product/product-card';
 import { CATEGORIES, PRODUCTS, productsInCategory } from '@/lib/catalogue/products';
 
 export const metadata: Metadata = {
-  title: 'All products | PrintBaskets',
+  title: 'All products | PrintBasket',
   description: 'Every product we print, from flyers and business cards to banners, signs, flags and clothing.',
 };
 

@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: PageProps<'/categories/[slug]
   const { slug } = await params;
   const category = getCategory(slug);
   return category
-    ? { title: `${category.name} | PrintBaskets`, description: category.description }
-    : { title: 'Category not found | PrintBaskets' };
+    ? { title: `${category.name} | PrintBasket`, description: category.description }
+    : { title: 'Category not found | PrintBasket' };
 }
 
 export default async function CategoryPage({ params }: PageProps<'/categories/[slug]'>) {

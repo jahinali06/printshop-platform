@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { ContentPage, Section } from '@/components/layout/content-page';
 
 export const metadata: Metadata = {
-  title: 'Cookie Policy | PrintBaskets',
-  description: 'The cookies and browser storage used by PrintBaskets.',
+  title: 'Cookie Policy | PrintBasket',
+  description: 'The cookies and browser storage used by PrintBasket.',
 };
 
 const STORAGE = [
@@ -23,7 +23,7 @@ export default function CookiesPage() {
     >
       <Section title="Summary">
         <p>
-          PrintBaskets uses only the storage that is strictly necessary to run the website: keeping you signed in and
+          PrintBasket uses only the storage that is strictly necessary to run the website: keeping you signed in and
           remembering your basket. We do not use advertising cookies, and we do not use cookies to track you across other
           websites.
         </p>

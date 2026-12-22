@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { ContentPage, Section } from '@/components/layout/content-page';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | PrintBaskets',
-  description: 'How PrintBaskets collects, uses and protects your personal data.',
+  title: 'Privacy Policy | PrintBasket',
+  description: 'How PrintBasket collects, uses and protects your personal data.',
 };
 
 export default function PrivacyPage() {
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
     >
       <Section title="Who we are">
         <p>
-          This website, printbaskets.co.uk, is operated by [Company name], a company registered in [England and Wales]
+          This website, printbasket.co.uk, is operated by [Company name], a company registered in [England and Wales]
           under company number [Company number], with its registered office at [Registered address]. We are the data
           controller for the personal data described in this policy.
         </p>

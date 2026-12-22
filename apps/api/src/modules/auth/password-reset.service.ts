@@ -24,11 +24,16 @@ export class PasswordResetService {
       });
       const site = this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
       const link = `${site}/reset-password?token=${token}`;
-      await this.mail.send(
-        user.email,
-        'Reset your PrintBaskets password',
-        `Hello${user.firstName ? ' ' + user.firstName : ''},\n\nSomeone asked to reset the password for your PrintBaskets account. To choose a new password, open this link within the next hour:\n\n${link}\n\nIf this wasn't you, you can ignore this email and your password will stay the same.\n\nPrintBaskets`,
-      );
+      await this.mail.sendBranded(user.email, 'Reset your PrintBasket password', {
+        preview: 'Choose a new password for your PrintBasket account. The link works for one hour.',
+        heading: 'Reset your password',
+        greeting: `Hello${user.firstName ? ' ' + user.firstName : ''},`,
+        paragraphs: [
+          'We received a request to reset the password for your PrintBasket account. Click the button below to choose a new one.',
+        ],
+        button: { label: 'Choose a new password', url: link },
+        note: "This link works for one hour and can only be used once. If you didn't ask to reset your password, you can ignore this email and your password will stay the same.",
+      });
     }
     return { sent: true };
   }

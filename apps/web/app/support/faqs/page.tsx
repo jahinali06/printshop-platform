@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { ContentPage } from '@/components/layout/content-page';
 
 export const metadata: Metadata = {
-  title: 'FAQs | PrintBaskets',
+  title: 'FAQs | PrintBasket',
   description: 'Answers to common questions about ordering, artwork, delivery, accounts, quotes and discount codes.',
 };
 

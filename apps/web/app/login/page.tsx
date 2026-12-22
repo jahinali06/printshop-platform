@@ -50,7 +50,7 @@ export default function LoginPage() {
             Welcome Back
           </h1>
           <p className="text-gray-600">
-            Sign in to your PrintBaskets account
+            Sign in to your PrintBasket account
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export default function LoginPage() {
 
           {/* New customers: make the sign-up page easy to find */}
           <div className="mt-6 border-t border-gray-200 pt-6 text-center">
-            <p className="mb-3 text-sm text-gray-600">New to PrintBaskets?</p>
+            <p className="mb-3 text-sm text-gray-600">New to PrintBasket?</p>
             <Button asChild variant="outline" size="lg" className="w-full">
               <Link href="/register">Create an account</Link>
             </Button>

@@ -5,20 +5,20 @@ import { Button } from '@/components/ui/button';
 import { CATEGORIES } from '@/lib/catalogue/products';
 
 export const metadata: Metadata = {
-  title: 'About | PrintBaskets',
-  description: 'PrintBaskets is a UK online printing and dropshipping shop for businesses and individuals.',
+  title: 'About | PrintBasket',
+  description: 'PrintBasket is a UK online printing and dropshipping shop for businesses and individuals.',
 };
 
 export default function AboutPage() {
   return (
     <ContentPage
-      title="About PrintBaskets"
+      title="About PrintBasket"
       intro="Online printing and dropshipping for UK businesses, organisations and individuals."
       crumbs={[{ name: 'About' }]}
     >
       <Section title="What we do">
         <p>
-          PrintBaskets makes it simple to order professional print online. Choose a product, pick your size, paper and
+          PrintBasket makes it simple to order professional print online. Choose a product, pick your size, paper and
           finish, upload your artwork and we print and deliver it to you, or straight to your own customers.
         </p>
         <p>Our range covers:</p>

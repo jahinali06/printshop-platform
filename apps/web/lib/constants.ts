@@ -58,7 +58,7 @@ export const PRODUCT_CATEGORIES = [
  * Site Configuration
  */
 export const SITE_CONFIG = {
-  name: 'PrintBaskets',
+  name: 'PrintBasket',
   description: 'Professional printing services, custom merchandise, and dropshipping for businesses and individuals',
   url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
   apiUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api',

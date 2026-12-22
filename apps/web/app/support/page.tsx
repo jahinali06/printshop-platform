@@ -4,8 +4,8 @@ import { ContentPage, LinkCards, Section } from '@/components/layout/content-pag
 import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = {
-  title: 'Help Centre | PrintBaskets',
-  description: 'Help with artwork, delivery, returns and ordering from PrintBaskets.',
+  title: 'Help Centre | PrintBasket',
+  description: 'Help with artwork, delivery, returns and ordering from PrintBasket.',
 };
 
 export default function SupportPage() {

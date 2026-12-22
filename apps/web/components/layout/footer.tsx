@@ -43,7 +43,7 @@ export function Footer() {
               <div className="w-10 h-10 bg-gradient-to-br from-accent to-primary rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-xl">P</span>
               </div>
-              <span className="font-heading font-bold text-xl">PrintBaskets</span>
+              <span className="font-heading font-bold text-xl">PrintBasket</span>
             </div>
             <p className="text-white/80 text-sm">
               Professional printing services and custom products for businesses and individuals.
@@ -73,7 +73,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
           <p className="text-white/60 text-sm">
-            © <CurrentYear /> PrintBaskets. All rights reserved.
+            © <CurrentYear /> PrintBasket. All rights reserved.
           </p>
           <div className="flex space-x-6">
             <Link href="/privacy" className="text-white/60 hover:text-white text-sm transition-colors">

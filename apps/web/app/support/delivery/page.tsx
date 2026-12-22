@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { ContentPage, Section } from '@/components/layout/content-page';
 
 export const metadata: Metadata = {
-  title: 'Delivery Information | PrintBaskets',
-  description: 'PrintBaskets delivery options: free standard delivery, express and next day.',
+  title: 'Delivery Information | PrintBasket',
+  description: 'PrintBasket delivery options: free standard delivery, express and next day.',
 };
 
 const OPTIONS = [

@@ -4,7 +4,7 @@ import { ContentPage, Section } from '@/components/layout/content-page';
 import { EnquiryForm } from '@/components/forms/enquiry-form';
 
 export const metadata: Metadata = {
-  title: 'Design Service | PrintBaskets',
+  title: 'Design Service | PrintBasket',
   description: 'Get print-ready artwork: upload your own or ask our design service to create it for you.',
 };
 

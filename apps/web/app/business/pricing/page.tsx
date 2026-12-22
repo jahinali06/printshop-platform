@@ -4,7 +4,7 @@ import { ContentPage, Section } from '@/components/layout/content-page';
 import { EnquiryForm } from '@/components/forms/enquiry-form';
 
 export const metadata: Metadata = {
-  title: 'Trade Pricing | PrintBaskets',
+  title: 'Trade Pricing | PrintBasket',
   description: 'Trade pricing for agencies, print brokers and businesses that order print regularly.',
 };
 

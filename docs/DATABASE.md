@@ -2,7 +2,7 @@
 
 ## Overview
 
-The PrintBaskets uses PostgreSQL as its primary database, managed through Prisma ORM. The schema is designed to support:
+The PrintBasket uses PostgreSQL as its primary database, managed through Prisma ORM. The schema is designed to support:
 - Multi-tenant business accounts
 - Complex product configurations
 - Multi-supplier fulfillment

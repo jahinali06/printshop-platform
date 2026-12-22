@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ContentPage, Section } from '@/components/layout/content-page';
 
 export const metadata: Metadata = {
-  title: 'Artwork Guidelines | PrintBaskets',
+  title: 'Artwork Guidelines | PrintBasket',
   description: 'How to set up print-ready artwork: 3mm bleed, 300dpi, CMYK, PDF, safe zone and outlined fonts.',
 };
 

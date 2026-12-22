@@ -4,8 +4,8 @@ import { ContentPage, Section } from '@/components/layout/content-page';
 import { EnquiryForm } from '@/components/forms/enquiry-form';
 
 export const metadata: Metadata = {
-  title: 'Contact | PrintBaskets',
-  description: 'Send PrintBaskets a message. We answer every message by email.',
+  title: 'Contact | PrintBasket',
+  description: 'Send PrintBasket a message. We answer every message by email.',
 };
 
 export default function ContactPage() {

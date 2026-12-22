@@ -1,5 +1,5 @@
 /**
- * The PrintBaskets catalogue: categories and every product with its options
+ * The PrintBasket catalogue: categories and every product with its options
  * and prices. Prices are placeholders (GBP, excl. VAT): edit the `runs(...)`
  * calls and option factors to set your own.
  */

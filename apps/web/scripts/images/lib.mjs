@@ -1,5 +1,5 @@
 // Shared drawing helpers for the product and option illustrations.
-// Everything returns SVG markup strings. Colours follow the PrintBaskets palette.
+// Everything returns SVG markup strings. Colours follow the PrintBasket palette.
 
 export const C = {
   onyx: '#17140f',

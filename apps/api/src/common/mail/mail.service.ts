@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
+import { EmailContent, renderEmail } from './email-layout';
 
 /**
  * Sends emails through the SMTP server set in apps/api/.env (SMTP_HOST, SMTP_PORT,
@@ -30,17 +31,25 @@ export class MailService {
     return this.transporter !== null;
   }
 
-  async send(to: string, subject: string, text: string) {
+  /** Sends an email in the PrintBasket design (see email-layout.ts). */
+  async sendBranded(to: string, subject: string, content: EmailContent) {
+    const site = this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
+    const { html, text } = renderEmail(content, site);
+    return this.send(to, subject, text, html);
+  }
+
+  async send(to: string, subject: string, text: string, html?: string) {
     if (!this.transporter) {
       this.logger.warn(`Email is not set up, so this was not sent. To: ${to} | ${subject}\n${text}`);
       return;
     }
     try {
       await this.transporter.sendMail({
-        from: this.config.get<string>('SMTP_FROM', 'noreply@printbaskets.co.uk'),
+        from: this.config.get<string>('SMTP_FROM', 'noreply@printbasket.co.uk'),
         to,
         subject,
         text,
+        ...(html ? { html } : {}),
       });
     } catch (error) {
       this.logger.error(`Could not send "${subject}" to ${to}: ${(error as Error).message}`);

@@ -4,8 +4,8 @@ import { ContentPage, Section } from '@/components/layout/content-page';
 import { EnquiryForm } from '@/components/forms/enquiry-form';
 
 export const metadata: Metadata = {
-  title: 'Apply for a Business Account | PrintBaskets',
-  description: 'Apply for a PrintBaskets business account.',
+  title: 'Apply for a Business Account | PrintBasket',
+  description: 'Apply for a PrintBasket business account.',
 };
 
 export default function BusinessRegisterPage() {

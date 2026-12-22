@@ -3,8 +3,8 @@ import { ContentPage, Section } from '@/components/layout/content-page';
 import { EnquiryForm } from '@/components/forms/enquiry-form';
 
 export const metadata: Metadata = {
-  title: 'API Access | PrintBaskets',
-  description: 'Connect your shop or system to PrintBaskets to send print orders automatically.',
+  title: 'API Access | PrintBasket',
+  description: 'Connect your shop or system to PrintBasket to send print orders automatically.',
 };
 
 export default function ApiAccessPage() {

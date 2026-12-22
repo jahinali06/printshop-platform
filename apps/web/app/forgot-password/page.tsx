@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
       {sent ? (
         <div className="space-y-4 text-gray-700">
           <p>
-            If <strong>{email.trim()}</strong> has a PrintBaskets account, we&apos;ve sent it a link to reset the password.
+            If <strong>{email.trim()}</strong> has a PrintBasket account, we&apos;ve sent it a link to reset the password.
             The link works for one hour.
           </p>
           <p className="text-sm text-gray-500">Not arrived? Check your spam folder, or try again in a few minutes.</p>

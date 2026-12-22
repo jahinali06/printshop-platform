@@ -1,6 +1,6 @@
 # Database Setup Guide
 
-This guide will walk you through setting up PostgreSQL for the PrintBaskets application.
+This guide will walk you through setting up PostgreSQL for the PrintBasket application.
 
 ## Prerequisites
 

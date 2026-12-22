@@ -148,7 +148,7 @@ export class OAuthService {
     });
     const token = (await tokenRes.json()) as { access_token?: string };
     if (!token.access_token) throw this.failed('GitHub token exchange failed');
-    const headers = { Authorization: `Bearer ${token.access_token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'PrintBaskets' };
+    const headers = { Authorization: `Bearer ${token.access_token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'PrintBasket' };
     const me = (await (await fetch('https://api.github.com/user', { headers })).json()) as { id?: number; name?: string | null };
     const emails = (await (await fetch('https://api.github.com/user/emails', { headers })).json()) as Array<{ email: string; primary: boolean; verified: boolean }>;
     const primary = Array.isArray(emails) ? emails.find((e) => e.primary && e.verified) ?? emails.find((e) => e.verified) : undefined;

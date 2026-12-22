@@ -1,4 +1,4 @@
-# PrintBaskets - Current Status
+# PrintBasket - Current Status
 
 **Generated:** 2026-11-17
 **Phase:** 1 - Foundation (95% Complete)

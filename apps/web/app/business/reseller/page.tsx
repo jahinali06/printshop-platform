@@ -3,7 +3,7 @@ import { ContentPage, Section } from '@/components/layout/content-page';
 import { EnquiryForm } from '@/components/forms/enquiry-form';
 
 export const metadata: Metadata = {
-  title: 'Reseller Programme | PrintBaskets',
+  title: 'Reseller Programme | PrintBasket',
   description: 'White-label print and dropshipping: we print and ship unbranded parcels directly to your customers.',
 };
 
@@ -26,7 +26,7 @@ export default function ResellerPage() {
           </Section>
           <Section title="White-label dropshipping">
             <ul>
-              <li><strong>Unbranded parcels</strong> — no PrintBaskets branding on the packaging or paperwork.</li>
+              <li><strong>Unbranded parcels</strong> — no PrintBasket branding on the packaging or paperwork.</li>
               <li><strong>No stock to hold</strong> — everything is printed to order.</li>
               <li><strong>You set your prices</strong> — your customers never see ours.</li>
               <li><strong>Full range</strong> — from flyers and business cards to banners, clothing and gifts.</li>

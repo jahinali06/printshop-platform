@@ -1,8 +1,8 @@
-# Getting Started with PrintBaskets
+# Getting Started with PrintBasket
 
 ## 🎉 Project Successfully Initialized!
 
-The PrintBaskets foundation has been set up with a complete architecture ready for e-commerce development.
+The PrintBasket foundation has been set up with a complete architecture ready for e-commerce development.
 
 ## 📁 Project Structure
 

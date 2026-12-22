@@ -2,7 +2,7 @@
 
 ## Overview
 
-The PrintBaskets uses a modular monolith architecture within a Turborepo monorepo. This approach provides:
+The PrintBasket uses a modular monolith architecture within a Turborepo monorepo. This approach provides:
 - Clear separation of concerns
 - Shared code reusability
 - Independent deployment capabilities

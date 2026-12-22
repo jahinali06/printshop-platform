@@ -9,7 +9,7 @@ const MESSAGES: Record<string, string> = {
   cancelled: 'sign-in was cancelled.',
   expired: 'sign-in took too long. Please try again.',
   unverified: 'account doesn’t have a verified email address, so we can’t sign you in with it.',
-  closed: 'account is linked to a closed PrintBaskets account.',
+  closed: 'account is linked to a closed PrintBasket account.',
   failed: 'sign-in didn’t work. Please try again or use your email and password.',
 };
 

@@ -3,13 +3,13 @@ import { ContentPage, Section } from '@/components/layout/content-page';
 import { EnquiryForm } from '@/components/forms/enquiry-form';
 
 export const metadata: Metadata = {
-  title: 'Careers | PrintBaskets',
-  description: 'Work with PrintBaskets. Send us a speculative application.',
+  title: 'Careers | PrintBasket',
+  description: 'Work with PrintBasket. Send us a speculative application.',
 };
 
 export default function CareersPage() {
   return (
-    <ContentPage title="Careers" intro="Interested in working with PrintBaskets?" crumbs={[{ name: 'Careers' }]}>
+    <ContentPage title="Careers" intro="Interested in working with PrintBasket?" crumbs={[{ name: 'Careers' }]}>
       <Section title="Current vacancies">
         <p>We do not have any open vacancies at the moment.</p>
         <p>

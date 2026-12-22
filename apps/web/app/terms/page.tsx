@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { ContentPage, Section } from '@/components/layout/content-page';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | PrintBaskets',
-  description: 'The terms that apply when you use the PrintBaskets website and order from us.',
+  title: 'Terms of Service | PrintBasket',
+  description: 'The terms that apply when you use the PrintBasket website and order from us.',
 };
 
 export default function TermsPage() {
@@ -16,7 +16,7 @@ export default function TermsPage() {
     >
       <Section title="1. About us">
         <p>
-          printbaskets.co.uk is operated by [Company name], registered in [England and Wales] under company number
+          printbasket.co.uk is operated by [Company name], registered in [England and Wales] under company number
           [Company number]. Registered office: [Registered address]. VAT number: [VAT number, if registered]. You can
           contact us using our <Link href="/contact">contact form</Link>.
         </p>

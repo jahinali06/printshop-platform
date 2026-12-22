@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { SearchResults } from './search-results';
 
 export const metadata: Metadata = {
-  title: 'Search | PrintBaskets',
+  title: 'Search | PrintBasket',
   description: 'Search every product we print.',
 };
 
