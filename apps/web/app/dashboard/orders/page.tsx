@@ -210,9 +210,12 @@ export default function OrdersPage() {
                           View Details
                         </Link>
                         {order.trackingNumber && (
-                          <button className="inline-flex items-center justify-center px-6 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-all font-medium">
+                          <Link
+                            href={`/dashboard/orders/${encodeURIComponent(order.orderNumber)}#tracking`}
+                            className="inline-flex items-center justify-center px-6 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-all font-medium"
+                          >
                             Track Shipment
-                          </button>
+                          </Link>
                         )}
                         {order.status === 'delivered' && (
                           <Link href={`/dashboard/orders/${encodeURIComponent(order.orderNumber)}`} className="inline-flex items-center justify-center px-6 py-2 border border-neutral-medium text-neutral-dark rounded-lg hover:border-primary hover:text-primary transition-all font-medium">

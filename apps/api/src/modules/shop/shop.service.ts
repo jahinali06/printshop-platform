@@ -315,9 +315,27 @@ export class ShopService {
   async getOrder(userId: string, orderNumber: string) {
     const order = await this.prisma.order.findFirst({
       where: { userId, orderNumber },
-      include: { items: true, shippingAddress: true },
+      include: {
+        items: true,
+        shippingAddress: true,
+        fulfilmentOrders: {
+          include: { shipments: { include: { trackingEvents: { orderBy: { timestamp: 'desc' } } }, orderBy: { createdAt: 'asc' } } },
+        },
+      },
     });
     if (!order) throw new NotFoundException('Order not found');
+    // Parcels sent by our print partners, with the carrier's tracking updates.
+    const shipments = order.fulfilmentOrders.flatMap((f) =>
+      f.shipments.map((sh) => ({
+        carrier: sh.carrier,
+        trackingNumber: sh.trackingNumber,
+        trackingUrl: sh.trackingUrl,
+        status: sh.status,
+        shippedAt: sh.shippedAt,
+        deliveredAt: sh.deliveredAt,
+        events: sh.trackingEvents.map((e) => ({ status: e.status, location: e.location, description: e.description, timestamp: e.timestamp })),
+      })),
+    );
     return {
       orderNumber: order.orderNumber,
       createdAt: order.createdAt,
@@ -329,6 +347,7 @@ export class ShopService {
       total: Number(order.total),
       estimatedDelivery: order.estimatedDelivery,
       shippingAddress: order.shippingAddress,
+      shipments,
       items: order.items.map((i) => {
         const c = i.configuration as { name?: string; image?: string; options?: Record<string, string> } | null;
         return { name: c?.name ?? 'Item', image: c?.image, options: c?.options ?? {}, quantity: i.quantity, unitPrice: Number(i.unitPrice), totalPrice: Number(i.totalPrice), line: { ...(c as Record<string, unknown>), quantity: i.quantity } };

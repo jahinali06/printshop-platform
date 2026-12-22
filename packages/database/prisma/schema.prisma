@@ -40,6 +40,12 @@ model User {
   // Email preferences chosen by the customer (sign-up form and Profile page)
   emailNotifications Boolean  @default(true)
   marketingEmails    Boolean  @default(false)
+  // Sign-in with Google / GitHub (set when someone signs in with them)
+  googleId  String?  @unique
+  githubId  String?  @unique
+  // Forgot password: a hashed one-time token and when it stops working
+  passwordResetHash    String?
+  passwordResetExpires DateTime?
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
@@ -1096,4 +1102,41 @@ model WebhookEvent {
   @@index([status])
   @@index([createdAt])
   @@map("webhook_events")
+}
+
+// Messages from the Contact page and enquiries from the Business pages
+enum ContactMessageType {
+  GENERAL
+  SUPPORT
+  BUSINESS_ACCOUNT
+  TRADE_PRICING
+  RESELLER
+  API_ACCESS
+  CAREERS
+  DESIGN
+}
+
+enum ContactMessageStatus {
+  NEW
+  IN_PROGRESS
+  CLOSED
+}
+
+model ContactMessage {
+  id        String               @id @default(cuid())
+  type      ContactMessageType   @default(GENERAL)
+  status    ContactMessageStatus @default(NEW)
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  subject   String?
+  message   String
+  userId    String?
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("contact_messages")
 }

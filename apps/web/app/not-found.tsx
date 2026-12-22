@@ -16,7 +16,7 @@ export default function NotFound() {
             Page Not Found
           </h2>
           <p className="text-xl text-gray-600 mb-8">
-            Sorry, we couldn't find the page you're looking for. It might have been moved or doesn't exist.
+            Sorry, we couldn&apos;t find the page you&apos;re looking for. It might have been moved or doesn&apos;t exist.
           </p>
         </div>
 
@@ -38,14 +38,14 @@ export default function NotFound() {
             Popular Pages
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-            <Link href="/products/business-printing" className="text-primary hover:text-primary/80">
-              Business Printing
+            <Link href="/categories/flyers-leaflets" className="text-primary hover:text-primary/80">
+              Flyers & Leaflets
             </Link>
-            <Link href="/products/clothing-workwear" className="text-primary hover:text-primary/80">
-              Clothing & Workwear
+            <Link href="/categories/business-cards" className="text-primary hover:text-primary/80">
+              Business Cards
             </Link>
-            <Link href="/products/promotional-products" className="text-primary hover:text-primary/80">
-              Promotional Items
+            <Link href="/products" className="text-primary hover:text-primary/80">
+              All Products
             </Link>
             <Link href="/support" className="text-primary hover:text-primary/80">
               Help & Support

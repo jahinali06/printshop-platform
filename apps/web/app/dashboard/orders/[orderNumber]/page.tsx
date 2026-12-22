@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { DashboardNav } from '@/components/dashboard/dashboard-nav';
 import { OrderSummary } from '@/components/order/order-summary';
+import { OrderTracking } from '@/components/order/order-tracking';
 import { useCart, type CartItem } from '@/contexts/cart-context';
 import { apiClient, type OrderDetails } from '@/lib/api-client';
 import { useRequireAuth } from '@/lib/use-require-auth';
@@ -105,6 +106,7 @@ function OrderDetailsView() {
                     Reorder
                   </button>
                 </div>
+                <OrderTracking shipments={order.shipments ?? []} status={order.status} />
                 <OrderSummary order={order} />
               </div>
             )}

@@ -94,7 +94,18 @@ export interface OrderDetails {
   total: number;
   estimatedDelivery: string | null;
   shippingAddress: Address;
+  shipments: Shipment[];
   items: { name: string; image?: string; options: Record<string, string>; quantity: number; unitPrice: number; totalPrice: number; line: CartLine }[];
+}
+
+export interface Shipment {
+  carrier: string | null;
+  trackingNumber: string | null;
+  trackingUrl: string | null;
+  status: string;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  events: { status: string; location: string | null; description: string | null; timestamp: string }[];
 }
 
 export interface SavedQuote {
@@ -431,6 +442,19 @@ class ApiClient {
     return this.request<SavedQuote[]>('/api/quotes');
   }
 
+  // Contact page and Business enquiries (saved to contact_messages; no sign-in needed)
+  async sendContactMessage(data: {
+    type?: 'GENERAL' | 'SUPPORT' | 'BUSINESS_ACCOUNT' | 'TRADE_PRICING' | 'RESELLER' | 'API_ACCESS' | 'CAREERS' | 'DESIGN';
+    name: string;
+    email: string;
+    phone?: string;
+    company?: string;
+    subject?: string;
+    message: string;
+  }) {
+    return this.request<{ id: string; received: boolean }>('/api/contact', { method: 'POST', body: JSON.stringify(data) });
+  }
+
   // Addresses
   async getAddresses() {
     return this.request<Address[]>('/api/addresses');
@@ -446,6 +470,25 @@ class ApiClient {
 
   async deleteAddress(id: string) {
     return this.request<{ success: boolean }>(`/api/addresses/${id}`, { method: 'DELETE' });
+  }
+
+  // Forgot password
+  async forgotPassword(email: string) {
+    return this.request<{ sent: boolean }>('/api/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
+  }
+
+  async resetPassword(token: string, password: string) {
+    return this.request<{ reset: boolean }>('/api/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) });
+  }
+
+  // Sign in with Google / GitHub: the browser goes to the API, which sends it to the provider and back.
+  oauthUrl(provider: 'google' | 'github', next: string) {
+    return `${this.baseUrl}/api/auth/oauth/${provider}?next=${encodeURIComponent(next)}`;
+  }
+
+  /** Keeps the tokens the API handed back after signing in with Google / GitHub. */
+  acceptOAuthTokens(tokens: { accessToken: string; refreshToken: string }) {
+    this.saveTokens(tokens);
   }
 
   async changePassword(currentPassword: string, newPassword: string) {

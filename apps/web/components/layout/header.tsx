@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Menu, X, ShoppingCart, User, Search, LogOut } from 'lucide-react';
 import { NAV_LINKS } from '@/lib/constants';
 import { CATEGORIES } from '@/lib/catalogue/products';
@@ -12,6 +13,17 @@ import { useAuth } from '@/contexts/auth-context';
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const router = useRouter();
+  const runSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchText.trim();
+    if (!q) return;
+    setSearchOpen(false);
+    setMobileMenuOpen(false);
+    router.push(`/search?q=${encodeURIComponent(q)}`);
+  };
   const { itemCount } = useCart();
   const { user, isAuthenticated, logout } = useAuth();
 
@@ -66,12 +78,33 @@ export function Header() {
           {/* Right Side Actions */}
           <div className="flex items-center space-x-4">
             {/* Search */}
-            <button
-              className="hidden md:flex items-center justify-center w-10 h-10 rounded-lg hover:bg-gray-100 transition-colors"
-              aria-label="Search"
-            >
-              <Search className="w-5 h-5 text-gray-700" />
-            </button>
+            <div className="relative hidden md:block">
+              <button
+                onClick={() => setSearchOpen(!searchOpen)}
+                className="flex items-center justify-center w-10 h-10 rounded-lg hover:bg-gray-100 transition-colors"
+                aria-label="Search"
+                aria-expanded={searchOpen}
+              >
+                <Search className="w-5 h-5 text-gray-700" />
+              </button>
+              {searchOpen && (
+                <form onSubmit={runSearch} role="search" className="absolute right-0 top-12 z-50 flex w-80 gap-2 rounded-lg border border-gray-200 bg-white p-2 shadow-lg">
+                  <input
+                    type="search"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Escape' && setSearchOpen(false)}
+                    placeholder="Search products"
+                    aria-label="Search products"
+                    autoFocus
+                    className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <button type="submit" className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary/90">
+                    Search
+                  </button>
+                </form>
+              )}
+            </div>
 
             {/* Account */}
             {isAuthenticated ? (
@@ -178,6 +211,17 @@ export function Header() {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-gray-200 py-4">
+            <form onSubmit={runSearch} role="search" className="mb-4 flex gap-2">
+              <input
+                type="search"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Search products"
+                aria-label="Search products"
+                className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+              <button type="submit" className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white">Search</button>
+            </form>
             <nav className="flex flex-col space-y-4">
               {NAV_LINKS.map((link) => (
                 <div key={link.href}>

@@ -6,6 +6,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { ProductsModule } from './modules/products/products.module';
 import { ShopModule } from './modules/shop/shop.module';
+import { ContactModule } from './modules/contact/contact.module';
 import { PrismaService } from './common/prisma.service';
 
 @Module({
@@ -18,6 +19,7 @@ import { PrismaService } from './common/prisma.service';
     UsersModule,
     ProductsModule,
     ShopModule,
+    ContactModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],
