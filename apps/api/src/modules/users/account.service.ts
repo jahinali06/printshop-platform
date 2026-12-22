@@ -3,6 +3,7 @@ import { OrderStatus, Prisma } from '@printbaskets/database';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../common/prisma.service';
 import { randomBytes } from 'crypto';
+import { EmailsService } from '../../common/mail/emails.service';
 import { ChangePasswordDto, DeleteAccountDto, UpdateProfileDto } from './dto/account.dto';
 
 /** The simple order states the customer dashboard shows. */
@@ -37,7 +38,7 @@ type OrderRow = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
 /** Everything the signed-in customer's own account pages need. */
 @Injectable()
 export class AccountService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService, private emails: EmailsService) {}
 
   private toOrder(o: OrderRow) {
     const tracking = o.fulfilmentOrders.flatMap((f) => f.shipments).find((s) => s.trackingNumber)?.trackingNumber;
@@ -98,12 +99,13 @@ export class AccountService {
   }
 
   async changePassword(userId: string, dto: ChangePasswordDto) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { password: true } });
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { password: true, email: true, firstName: true } });
     if (!user) throw new NotFoundException('User not found');
     if (!(await bcrypt.compare(dto.currentPassword, user.password))) {
       throw new UnauthorizedException('Your current password is not correct');
     }
     await this.prisma.user.update({ where: { id: userId }, data: { password: await bcrypt.hash(dto.newPassword, 10) } });
+    this.emails.passwordChanged(user);
     return { success: true };
   }
 
@@ -113,7 +115,7 @@ export class AccountService {
    * everyone else is removed completely.
    */
   async deleteAccount(userId: string, dto: DeleteAccountDto) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { password: true, role: true } });
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { password: true, role: true, email: true, firstName: true } });
     if (!user) throw new NotFoundException('User not found');
     if (!(await bcrypt.compare(dto.password, user.password))) {
       throw new UnauthorizedException('Your password is not correct');
@@ -139,12 +141,14 @@ export class AccountService {
           },
         }),
       ]);
+      this.emails.accountDeleted(user);
       return { deleted: true, keptOrders: orders };
     }
     await this.prisma.$transaction([
       this.prisma.quote.deleteMany({ where: { userId } }),
       this.prisma.user.delete({ where: { id: userId } }),
     ]);
+    this.emails.accountDeleted(user);
     return { deleted: true, keptOrders: 0 };
   }
 }

@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException, BadRequestException }
 import { Prisma } from '@printbaskets/database';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../../common/prisma.service';
+import { EmailsService } from '../../common/mail/emails.service';
 import { AddressDto, CartLineDto, CreateQuoteDto, DELIVERY_OPTIONS, PlaceOrderDto } from './dto/shop.dto';
 
 const VAT_RATE = 0.2;
@@ -21,7 +22,7 @@ function addWorkingDays(from: Date, days: number): Date {
 /** Basket, checkout and address book for the signed-in customer. */
 @Injectable()
 export class ShopService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService, private emails: EmailsService) {}
 
   // ---------- Basket ----------
 
@@ -221,6 +222,8 @@ export class ShopService {
         },
       },
     });
+    this.emails.quoteSaved(quote.id);
+    this.emails.adminNewQuote(quote.id);
     return { quoteNumber: quote.quoteNumber, total: Number(quote.total), validUntil };
   }
 
@@ -303,6 +306,8 @@ export class ShopService {
         }
         // The basket has become an order.
         await this.prisma.cart.updateMany({ where: { userId, status: 'ACTIVE' }, data: { status: 'CONVERTED' } });
+        this.emails.orderConfirmation(order.id);
+        this.emails.adminNewOrder(order.id);
         return { id: order.id, orderNumber: order.orderNumber, total };
       } catch (e) {
         const clash = e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';

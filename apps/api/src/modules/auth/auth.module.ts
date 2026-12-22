@@ -8,7 +8,6 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { UsersModule } from '../users/users.module';
 import { PrismaService } from '../../common/prisma.service';
-import { MailService } from '../../common/mail/mail.service';
 import { PasswordResetService } from './password-reset.service';
 import { OAuthService } from './oauth.service';
 
@@ -28,7 +27,7 @@ import { OAuthService } from './oauth.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, LocalStrategy, JwtStrategy, PrismaService, MailService, PasswordResetService, OAuthService],
+  providers: [AuthService, LocalStrategy, JwtStrategy, PrismaService, PasswordResetService, OAuthService],
   exports: [AuthService],
 })
 export class AuthModule {}

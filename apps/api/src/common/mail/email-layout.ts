@@ -41,6 +41,18 @@ export interface EmailContent {
   note?: string;
   /** Rows shown in a neat box, e.g. order details. Plain text. */
   details?: { label: string; value: string }[];
+  /** A big boxed value, e.g. a discount code. */
+  highlight?: { label: string; value: string };
+  /** Line items, e.g. the products in an order. */
+  items?: { name: string; detail?: string; price: string }[];
+  /** Totals under the items; the strong one is shown larger (the grand total). */
+  totals?: { label: string; value: string; strong?: boolean }[];
+  /** Small titled blocks side by side, e.g. delivery address and delivery method. */
+  info?: { title: string; lines: string[] }[];
+  /** Paragraphs shown after the button. */
+  afterParagraphs?: string[];
+  /** Marketing emails: adds "why you got this" text and an unsubscribe link. */
+  unsubscribeUrl?: string;
 }
 
 export interface RenderedEmail {
@@ -52,7 +64,7 @@ export interface RenderedEmail {
 export function renderEmail(content: EmailContent, siteUrl: string): RenderedEmail {
   const year = new Date().getFullYear();
   const p = (t: string) =>
-    `<p style="margin:0 0 16px;font-family:${FONT};font-size:16px;line-height:1.6;color:${BRAND.text};">${escapeHtml(t)}</p>`;
+    `<p style="margin:0 0 16px;font-family:${FONT};font-size:16px;line-height:1.6;color:${BRAND.text};">${escapeHtml(t).replace(/\n/g, '<br>')}</p>`;
 
   const details = content.details?.length
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;background:${BRAND.ivory};border-radius:8px;">
@@ -83,6 +95,70 @@ export function renderEmail(content: EmailContent, siteUrl: string): RenderedEma
         Button not working? Copy this link into your browser:<br>
         <a href="${escapeHtml(content.button.url)}" style="color:${BRAND.bronze};word-break:break-all;">${escapeHtml(content.button.url)}</a>
       </p>`
+    : '';
+
+  const highlight = content.highlight
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;">
+        <tr><td align="center" style="padding:20px;border:2px dashed ${BRAND.champagne};border-radius:10px;background:${BRAND.ivory};">
+          <div style="font-family:${FONT};font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:${BRAND.muted};">${escapeHtml(content.highlight.label)}</div>
+          <div style="margin-top:6px;font-family:'Courier New',Courier,monospace;font-size:28px;font-weight:bold;letter-spacing:3px;color:${BRAND.onyx};">${escapeHtml(content.highlight.value)}</div>
+        </td></tr>
+      </table>`
+    : '';
+
+  const items = content.items?.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0;border-top:1px solid ${BRAND.border};">
+        ${content.items
+          .map(
+            (it) => `<tr>
+              <td style="padding:14px 0;border-bottom:1px solid ${BRAND.border};font-family:${FONT};">
+                <div style="font-size:15px;font-weight:bold;color:${BRAND.text};">${escapeHtml(it.name)}</div>
+                ${it.detail ? `<div style="margin-top:4px;font-size:13px;line-height:1.5;color:${BRAND.muted};">${escapeHtml(it.detail)}</div>` : ''}
+              </td>
+              <td align="right" valign="top" style="padding:14px 0 14px 16px;border-bottom:1px solid ${BRAND.border};font-family:${FONT};font-size:15px;font-weight:bold;color:${BRAND.text};white-space:nowrap;">${escapeHtml(it.price)}</td>
+            </tr>`,
+          )
+          .join('')}
+      </table>`
+    : '';
+
+  const totals = content.totals?.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:12px 0 24px;">
+        ${content.totals
+          .map(
+            (t) => `<tr>
+              <td style="padding:${t.strong ? '12px 0 0' : '4px 0'};${t.strong ? `border-top:2px solid ${BRAND.onyx};` : ''}font-family:${FONT};font-size:${t.strong ? '17px' : '14px'};${t.strong ? 'font-weight:bold;' : ''}color:${t.strong ? BRAND.onyx : BRAND.muted};">${escapeHtml(t.label)}</td>
+              <td align="right" style="padding:${t.strong ? '12px 0 0' : '4px 0'};${t.strong ? `border-top:2px solid ${BRAND.onyx};` : ''}font-family:${FONT};font-size:${t.strong ? '17px' : '14px'};font-weight:bold;color:${t.strong ? BRAND.onyx : BRAND.text};">${escapeHtml(t.value)}</td>
+            </tr>`,
+          )
+          .join('')}
+      </table>`
+    : '';
+
+  const info = content.info?.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+        <tr>
+          ${content.info
+            .map(
+              (b) => `<td valign="top" width="${Math.floor((100 - 3 * (content.info!.length - 1)) / content.info!.length)}%" style="padding:16px;background:${BRAND.ivory};border-radius:8px;font-family:${FONT};">
+                <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:${BRAND.muted};margin-bottom:6px;">${escapeHtml(b.title)}</div>
+                <div style="font-size:14px;line-height:1.6;color:${BRAND.text};">${b.lines.map(escapeHtml).join('<br>')}</div>
+              </td>`,
+            )
+            .join('<td width="3%" style="font-size:0;line-height:0;">&nbsp;</td>')}
+        </tr>
+      </table>`
+    : '';
+
+  const after = (content.afterParagraphs ?? []).map(p).join('\n');
+
+  const unsubscribe = content.unsubscribeUrl
+    ? `<tr>
+            <td align="center" style="padding:0 16px 24px;font-family:${FONT};font-size:12px;line-height:1.6;color:${BRAND.muted};">
+              You're receiving this because you asked for special offers from PrintBasket.<br>
+              <a href="${escapeHtml(content.unsubscribeUrl)}" style="color:${BRAND.muted};text-decoration:underline;">Unsubscribe from offers</a>
+            </td>
+          </tr>`
     : '';
 
   const note = content.note
@@ -126,8 +202,13 @@ export function renderEmail(content: EmailContent, siteUrl: string): RenderedEma
               <h1 style="margin:0 0 24px;font-family:${FONT};font-size:26px;line-height:1.3;font-weight:bold;color:${BRAND.onyx};">${escapeHtml(content.heading)}</h1>
               ${content.greeting ? p(content.greeting) : ''}
               ${content.paragraphs.map(p).join('\n')}
+              ${highlight}
               ${details}
+              ${items}
+              ${totals}
+              ${info}
               ${button}
+              ${after}
               ${note}
             </td>
           </tr>
@@ -148,6 +229,7 @@ export function renderEmail(content: EmailContent, siteUrl: string): RenderedEma
               &copy; ${year} PrintBasket
             </td>
           </tr>
+          ${unsubscribe}
 
         </table>
       </td>
@@ -161,9 +243,15 @@ export function renderEmail(content: EmailContent, siteUrl: string): RenderedEma
     '',
     content.greeting,
     ...content.paragraphs,
+    content.highlight ? `${content.highlight.label}: ${content.highlight.value}` : undefined,
     ...(content.details ?? []).map((d) => `${d.label}: ${d.value}`),
+    ...(content.items ?? []).map((i) => `${i.name}${i.detail ? ` (${i.detail})` : ''}: ${i.price}`),
+    ...(content.totals ?? []).map((t) => `${t.label}: ${t.value}`),
+    ...(content.info ?? []).map((b) => `${b.title}:\n${b.lines.join('\n')}`),
     content.button ? `${content.button.label}: ${content.button.url}` : undefined,
+    ...(content.afterParagraphs ?? []),
     content.note,
+    content.unsubscribeUrl ? `Unsubscribe from offers: ${content.unsubscribeUrl}` : undefined,
     '',
     `PrintBasket · ${siteUrl}`,
   ]

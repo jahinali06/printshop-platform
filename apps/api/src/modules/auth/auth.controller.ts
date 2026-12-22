@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UseGuards, Request, HttpCode, HttpStatus, Param, Query, Res, NotFoundException } from '@nestjs/common';
+import { Controller, Post, Get, Body, UseGuards, Request, HttpCode, HttpStatus, Param, Query, Res, NotFoundException, Headers } from '@nestjs/common';
 import type { Response } from 'express';
 import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto';
 import { PasswordResetService } from './password-reset.service';
@@ -22,8 +22,8 @@ export class AuthController {
   @ApiResponse({ status: 201, description: 'User successfully registered' })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   @ApiResponse({ status: 409, description: 'Email already exists' })
-  async register(@Body() registerDto: RegisterDto) {
-    return this.authService.register(registerDto);
+  async register(@Body() registerDto: RegisterDto, @Headers('user-agent') userAgent?: string) {
+    return this.authService.register(registerDto, userAgent);
   }
 
   @Post('login')
@@ -33,7 +33,7 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Login successful' })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
   async login(@Request() req: any, @Body() loginDto: LoginDto) {
-    return this.authService.login(req.user);
+    return this.authService.login(req.user, req.headers['user-agent']);
   }
 
   @Post('refresh')
@@ -77,12 +77,13 @@ export class AuthController {
     @Query('code') code: string | undefined,
     @Query('state') state: string | undefined,
     @Res() res: Response,
+    @Headers('user-agent') userAgent?: string,
   ) {
     const p = this.provider(provider);
     const site = this.oauth.frontendUrl;
     if (!code || !state) return res.redirect(`${site}/login?oauth=cancelled&provider=${p}`);
     try {
-      const { tokens, next } = await this.oauth.finish(p, code, state);
+      const { tokens, next } = await this.oauth.finish(p, code, state, userAgent);
       // Tokens go in the # part of the address, which browsers never send to servers or logs.
       const hash = new URLSearchParams({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, next });
       return res.redirect(`${site}/auth/callback#${hash}`);

@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { useAuth } from '@/contexts/auth-context';
 
 const LINKS = [
   { href: '/dashboard', label: 'Dashboard' },
@@ -10,10 +13,12 @@ const LINKS = [
 
 /** The account sidebar shared by every dashboard page. */
 export function DashboardNav({ active }: { active: string }) {
+  const { user } = useAuth();
+  const links = user && user.role !== 'CUSTOMER' ? [...LINKS, { href: '/admin/orders', label: 'Admin' }] : LINKS;
   return (
     <aside className="lg:col-span-1">
       <nav className="bg-white rounded-lg shadow-sm overflow-hidden">
-        {LINKS.map((l) => (
+        {links.map((l) => (
           <Link
             key={l.href}
             href={l.href}

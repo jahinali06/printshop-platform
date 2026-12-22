@@ -46,6 +46,8 @@ model User {
   // Forgot password: a hashed one-time token and when it stops working
   passwordResetHash    String?
   passwordResetExpires DateTime?
+  // Devices this person has signed in from (hashed), so we only send a new sign-in alert for a new one
+  knownDevices String[] @default([])
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 

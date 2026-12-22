@@ -120,6 +120,69 @@ export interface SavedQuote {
   items: CartLine[];
 }
 
+// Staff admin pages (role ADMIN or STAFF)
+export type OrderStatus =
+  | 'PENDING_PAYMENT'
+  | 'PAID'
+  | 'PROCESSING'
+  | 'ARTWORK_REQUIRED'
+  | 'ARTWORK_APPROVED'
+  | 'IN_PRODUCTION'
+  | 'DISPATCHED'
+  | 'DELIVERED'
+  | 'CANCELLED'
+  | 'REFUNDED'
+  | 'FAILED';
+
+export interface AdminOrder {
+  orderNumber: string;
+  createdAt: string;
+  status: OrderStatus;
+  paymentStatus: string;
+  total: number;
+  items: number;
+  customer: { email: string; name: string };
+  destination: string;
+  delivery: string | null;
+  tracking: { carrier: string | null; trackingNumber: string | null; trackingUrl: string | null } | null;
+}
+
+export interface AdminOrderUpdate {
+  status: OrderStatus;
+  message?: string;
+  carrier?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+  notify?: boolean;
+}
+
+export type PromotionType = 'PERCENTAGE' | 'FIXED_AMOUNT' | 'FREE_SHIPPING';
+
+export interface AdminPromotion {
+  id: string;
+  name: string;
+  type: PromotionType;
+  value: number;
+  minOrder: number | null;
+  validUntil: string;
+  active: boolean;
+  expired: boolean;
+  codes: { code: string; used: number; limit: number | null }[];
+}
+
+export interface NewPromotion {
+  name: string;
+  code: string;
+  type: PromotionType;
+  value: number;
+  minOrder?: number;
+  usageLimit?: number;
+  validUntil: string;
+  sendEmail?: boolean;
+  subject?: string;
+  message?: string;
+}
+
 interface AuthResponse {
   user: AuthUser;
   accessToken: string;
@@ -495,6 +558,41 @@ class ApiClient {
     return this.request<{ success: boolean }>('/api/users/me/password', {
       method: 'POST',
       body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  }
+
+  // Staff admin: orders
+  async adminGetOrders(params: { status?: OrderStatus | ''; q?: string } = {}) {
+    const search = new URLSearchParams();
+    if (params.status) search.set('status', params.status);
+    if (params.q?.trim()) search.set('q', params.q.trim());
+    const query = search.toString();
+    return this.request<AdminOrder[]>(`/api/admin/orders${query ? `?${query}` : ''}`);
+  }
+
+  async adminUpdateOrder(orderNumber: string, update: AdminOrderUpdate) {
+    return this.request<{ orderNumber: string; status: OrderStatus; emailed: boolean }>(
+      `/api/admin/orders/${encodeURIComponent(orderNumber)}`,
+      { method: 'PATCH', body: JSON.stringify(update) }
+    );
+  }
+
+  // Staff admin: promotions and discount codes
+  async adminGetPromotions() {
+    return this.request<{ subscribers: number; promotions: AdminPromotion[] }>('/api/admin/promotions');
+  }
+
+  async adminCreatePromotion(data: NewPromotion) {
+    return this.request<{ id: string; code: string; sent: number; failed: number }>('/api/admin/promotions', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async adminSetPromotionActive(id: string, active: boolean) {
+    return this.request<unknown>(`/api/admin/promotions/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ active }),
     });
   }
 

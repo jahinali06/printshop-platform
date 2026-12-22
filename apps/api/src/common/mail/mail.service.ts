@@ -38,10 +38,11 @@ export class MailService {
     return this.send(to, subject, text, html);
   }
 
-  async send(to: string, subject: string, text: string, html?: string) {
+  /** Returns true if the email service accepted the email. */
+  async send(to: string, subject: string, text: string, html?: string): Promise<boolean> {
     if (!this.transporter) {
       this.logger.warn(`Email is not set up, so this was not sent. To: ${to} | ${subject}\n${text}`);
-      return;
+      return false;
     }
     try {
       await this.transporter.sendMail({
@@ -51,8 +52,11 @@ export class MailService {
         text,
         ...(html ? { html } : {}),
       });
+      this.logger.log(`Sent "${subject}" to ${to}`);
+      return true;
     } catch (error) {
       this.logger.error(`Could not send "${subject}" to ${to}: ${(error as Error).message}`);
+      return false;
     }
   }
 }

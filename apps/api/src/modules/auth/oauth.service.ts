@@ -5,6 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../../common/prisma.service';
 import { AuthService } from './auth.service';
+import { EmailsService } from '../../common/mail/emails.service';
 
 export type OAuthProvider = 'google' | 'github';
 
@@ -31,6 +32,7 @@ export class OAuthService {
     private jwt: JwtService,
     private prisma: PrismaService,
     private auth: AuthService,
+    private emails: EmailsService,
   ) {}
 
   private keys(provider: OAuthProvider) {
@@ -74,7 +76,7 @@ export class OAuthService {
   }
 
   /** Finishes signing in: returns our own tokens and the page to go back to. */
-  async finish(provider: OAuthProvider, code: string, state: string) {
+  async finish(provider: OAuthProvider, code: string, state: string, userAgent?: string) {
     let next = '/dashboard';
     try {
       const s = await this.jwt.verifyAsync<{ p: string; next: string }>(state);
@@ -85,7 +87,7 @@ export class OAuthService {
     }
     const profile = provider === 'google' ? await this.googleProfile(code) : await this.githubProfile(code);
     const user = await this.findOrCreateUser(provider, profile);
-    const tokens = await this.auth.login(user);
+    const tokens = await this.auth.login(user, userAgent);
     return { tokens, next };
   }
 
@@ -111,6 +113,7 @@ export class OAuthService {
             [idField]: profile.id,
           },
         });
+        this.emails.welcome(user);
       }
     }
     if (user.status !== 'ACTIVE') throw new BadRequestException('closed');

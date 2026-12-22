@@ -4,6 +4,7 @@ import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../../common/prisma.service';
 import { MailService } from '../../common/mail/mail.service';
+import { EmailsService } from '../../common/mail/emails.service';
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 const ONE_HOUR = 60 * 60 * 1000;
@@ -11,7 +12,7 @@ const ONE_HOUR = 60 * 60 * 1000;
 /** "Forgot password?": emails a one-time link that works for an hour. */
 @Injectable()
 export class PasswordResetService {
-  constructor(private prisma: PrismaService, private mail: MailService, private config: ConfigService) {}
+  constructor(private prisma: PrismaService, private mail: MailService, private config: ConfigService, private emails: EmailsService) {}
 
   async requestReset(email: string) {
     const user = await this.prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
@@ -47,6 +48,7 @@ export class PasswordResetService {
       where: { id: user.id },
       data: { password: await bcrypt.hash(password, 10), passwordResetHash: null, passwordResetExpires: null },
     });
+    this.emails.passwordChanged(user);
     return { reset: true };
   }
 }

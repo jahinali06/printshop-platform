@@ -3,6 +3,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtService } from '@nestjs/jwt';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { EmailsService } from '../../common/mail/emails.service';
 import { PrismaService } from '../../common/prisma.service';
 
 const TYPES = ['GENERAL', 'SUPPORT', 'BUSINESS_ACCOUNT', 'TRADE_PRICING', 'RESELLER', 'API_ACCESS', 'CAREERS', 'DESIGN'] as const;
@@ -21,7 +22,7 @@ export class ContactMessageDto {
 @ApiTags('contact')
 @Controller('contact')
 export class ContactController {
-  constructor(private prisma: PrismaService, private jwt: JwtService) {}
+  constructor(private prisma: PrismaService, private jwt: JwtService, private emails: EmailsService) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -49,6 +50,8 @@ export class ContactController {
         userId,
       },
     });
+    this.emails.messageReceived(row);
+    this.emails.adminNewMessage(row);
     return { id: row.id, received: true };
   }
 }

@@ -4,6 +4,17 @@ import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
+import { createHash } from 'crypto';
+import { PrismaService } from '../../common/prisma.service';
+import { EmailsService } from '../../common/mail/emails.service';
+
+/** A readable name for the browser and device, e.g. "Chrome on Windows". */
+export function describeDevice(userAgent?: string) {
+  const ua = userAgent ?? '';
+  const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'A browser';
+  const os = /iPhone|iPad/.test(ua) ? 'iPhone or iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'an unknown device';
+  return `${browser} on ${os}`;
+}
 
 @Injectable()
 export class AuthService {
@@ -11,7 +22,22 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly prisma: PrismaService,
+    private readonly emails: EmailsService,
   ) {}
+
+  /**
+   * Remembers the device someone signed in from. A device they haven't used before
+   * gets a "new sign-in" email (not the very first one, which is them signing up).
+   */
+  private async noteDevice(user: { id: string; email: string; firstName: string | null }, userAgent?: string) {
+    if (!userAgent) return;
+    const device = createHash('sha256').update(describeDevice(userAgent) + '|' + userAgent).digest('hex').slice(0, 32);
+    const row = await this.prisma.user.findUnique({ where: { id: user.id }, select: { knownDevices: true } });
+    if (!row || row.knownDevices.includes(device)) return;
+    await this.prisma.user.update({ where: { id: user.id }, data: { knownDevices: [...row.knownDevices, device].slice(-20) } });
+    if (row.knownDevices.length > 0) this.emails.newSignIn(user, describeDevice(userAgent), new Date());
+  }
 
   async validateUser(email: string, password: string): Promise<any> {
     const user = await this.usersService.findByEmail(email);
@@ -32,7 +58,7 @@ export class AuthService {
     return result;
   }
 
-  async register(registerDto: RegisterDto) {
+  async register(registerDto: RegisterDto, userAgent?: string) {
     // Check if user already exists
     const existingUser = await this.usersService.findByEmail(registerDto.email);
 
@@ -49,6 +75,9 @@ export class AuthService {
       password: hashedPassword,
     });
 
+    await this.noteDevice(user, userAgent);
+    this.emails.welcome(user);
+
     // Generate tokens
     const tokens = await this.generateTokens(user);
 
@@ -64,7 +93,8 @@ export class AuthService {
     };
   }
 
-  async login(user: any) {
+  async login(user: any, userAgent?: string) {
+    await this.noteDevice(user, userAgent).catch(() => undefined);
     const tokens = await this.generateTokens(user);
 
     return {
