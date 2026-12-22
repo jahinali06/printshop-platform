@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { ChevronDown, ChevronLeft, Info, CalendarDays, Leaf, Check, Pencil } from 'lucide-react';
 import { cn, slugId } from '@/lib/utils';
 import { useCart } from '@/contexts/cart-context';
+import { useAuth } from '@/contexts/auth-context';
+import { apiClient } from '@/lib/api-client';
 import type { Choice, LabelPhoto, OptionGroup, Product } from '@/lib/catalogue/types';
 import { LabelledPhoto } from './labelled-photo';
 import {
@@ -65,7 +67,8 @@ export function ProductConfigurator({
   const [openSection, setOpenSection] = useState<SectionId | null>('description');
   const [now, setNow] = useState<Date | null>(null);
   const [added, setAdded] = useState(false);
-  const [quoteEmail, setQuoteEmail] = useState('');
+  const { user } = useAuth();
+  const [quoteState, setQuoteState] = useState<{ busy?: boolean; ok?: string; error?: string }>({});
 
   // Dates depend on the visitor's clock, so work them out in the browser only.
   useEffect(() => setNow(new Date()), []);
@@ -96,6 +99,7 @@ export function ProductConfigurator({
   const choose = (groupId: string, choiceId: string) => {
     setSelection((s) => ({ ...s, [groupId]: choiceId }));
     setAdded(false);
+    setQuoteState({});
     const g = product.options.find((x) => x.id === groupId);
     const c = g?.choices.find((x) => x.id === choiceId);
     if (g && c) setPreview((p) => ({ src: c.image ?? p?.src, label: `${g.title}: ${choiceLabel(g, c)}`, photo: c.labelPhoto }));
@@ -129,8 +133,7 @@ export function ProductConfigurator({
   summary.Quantity = qty(quantity);
   summary.Delivery = chosenDate ? `${delivery.label}, ${shortDate(chosenDate)}` : delivery.label;
 
-  const handleAddToCart = () => {
-    const line = {
+  const basketLine = () => ({
       productId: product.slug,
       name: product.name,
       slug: product.slug,
@@ -140,7 +143,10 @@ export function ProductConfigurator({
       image: product.image,
       options: summary,
       config: { selection, quantity, deliveryId },
-    };
+  });
+
+  const handleAddToCart = () => {
+    const line = basketLine();
     if (editingId && cartItems.some((i) => i.id === editingId)) {
       replaceItem(editingId, line);
       router.push('/cart');
@@ -150,12 +156,21 @@ export function ProductConfigurator({
     setAdded(true);
   };
 
-  const quoteLines = Object.entries(summary).map(([k, v]) => `${k}: ${v}`);
-  quoteLines.push('', `Price: ${gbp(total)} excl. VAT (${gbp(total * (1 + VAT_RATE))} incl. VAT)`);
-  const quoteHref =
-    `mailto:${encodeURIComponent(quoteEmail)}` +
-    `?subject=${encodeURIComponent(`Your PrintBaskets quote: ${product.name}`)}` +
-    `&body=${encodeURIComponent(quoteLines.join('\n'))}`;
+  // Saves this exact configuration and price as a quote in the customer's account (valid 30 days).
+  const saveQuote = async () => {
+    if (!user) {
+      router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+      return;
+    }
+    setQuoteState({ busy: true });
+    const line = basketLine();
+    try {
+      const q = await apiClient.createQuote([{ ...line, id: `${line.productId}-quote` }]);
+      setQuoteState({ ok: `Quote ${q.quoteNumber} saved to your account, valid for 30 days.` });
+    } catch (e) {
+      setQuoteState({ error: (e as Error).message || 'Could not save the quote. Please try again.' });
+    }
+  };
 
   const goToSection = (id: SectionId) => {
     setOpenSection(id);
@@ -399,18 +414,29 @@ export function ProductConfigurator({
             )}
 
             <div className="mt-4 flex flex-col gap-3 rounded-md bg-light-bg p-5 sm:flex-row sm:items-center">
-              <label htmlFor="quote-email" className="font-medium text-gray-900 sm:flex-1">Send a quotation to my email for later</label>
-              <input
-                id="quote-email"
-                type="email"
-                value={quoteEmail}
-                onChange={(e) => setQuoteEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-              />
-              <a href={quoteHref} className="rounded-md bg-primary-dark px-6 py-2.5 text-center text-sm font-bold uppercase tracking-wide text-white hover:bg-primary">
-                Send quote
-              </a>
+              <div className="sm:flex-1">
+                <p className="font-medium text-gray-900">Save a quotation for later</p>
+                <p className="text-sm text-gray-600">
+                  {quoteState.ok ? (
+                    <span className="text-success">
+                      {quoteState.ok} <Link href="/dashboard/quotes" className="underline">View quotes</Link>
+                    </span>
+                  ) : quoteState.error ? (
+                    <span className="text-red-600">{quoteState.error}</span>
+                  ) : user ? (
+                    'Keeps this price and these options in your account for 30 days.'
+                  ) : (
+                    'Sign in to keep this price and these options in your account.'
+                  )}
+                </p>
+              </div>
+              <button
+                onClick={saveQuote}
+                disabled={quoteState.busy}
+                className="rounded-md bg-primary-dark px-6 py-2.5 text-center text-sm font-bold uppercase tracking-wide text-white hover:bg-primary disabled:opacity-60"
+              >
+                {quoteState.busy ? 'Saving…' : user ? 'Save quote' : 'Sign in to save'}
+              </button>
             </div>
           </div>
         </div>

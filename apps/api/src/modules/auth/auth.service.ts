@@ -16,7 +16,8 @@ export class AuthService {
   async validateUser(email: string, password: string): Promise<any> {
     const user = await this.usersService.findByEmail(email);
 
-    if (!user) {
+    // Closed or suspended accounts can't sign in.
+    if (!user || user.status !== 'ACTIVE') {
       return null;
     }
 

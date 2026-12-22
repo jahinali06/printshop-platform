@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/auth-context';
+import { nextPath } from '@/lib/next-path';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,7 +18,7 @@ export default function LoginPage() {
 
   // Redirect if already signed in (in an effect: React does not allow navigating while drawing the page)
   useEffect(() => {
-    if (isAuthenticated) router.replace('/dashboard');
+    if (isAuthenticated) router.replace(nextPath());
   }, [isAuthenticated, router]);
 
   if (isAuthenticated) return null;
@@ -29,7 +30,7 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      router.push('/dashboard');
+      router.push(nextPath());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid email or password');
       setIsLoading(false);

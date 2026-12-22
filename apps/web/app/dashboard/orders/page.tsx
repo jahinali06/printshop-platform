@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { DashboardNav } from '@/components/dashboard/dashboard-nav';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
 import { apiClient } from '@/lib/api-client';
@@ -80,46 +81,7 @@ export default function OrdersPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sidebar Navigation */}
-          <aside className="lg:col-span-1">
-            <nav className="bg-white rounded-lg shadow-sm overflow-hidden">
-              <Link
-                href="/dashboard"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Dashboard
-              </Link>
-              <Link
-                href="/dashboard/orders"
-                className="block px-4 py-3 bg-primary text-white font-medium"
-              >
-                Orders
-              </Link>
-              <Link
-                href="/dashboard/designs"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Saved Designs
-              </Link>
-              <Link
-                href="/dashboard/profile"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Profile Settings
-              </Link>
-              <Link
-                href="/dashboard/addresses"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Addresses
-              </Link>
-              <Link
-                href="/dashboard/payment-methods"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Payment Methods
-              </Link>
-            </nav>
-          </aside>
+          <DashboardNav active="/dashboard/orders" />
 
           {/* Main Content */}
           <main className="lg:col-span-3">
@@ -242,7 +204,7 @@ export default function OrdersPage() {
 
                       <div className="flex flex-col gap-2 w-full sm:w-auto">
                         <Link
-                          href="/dashboard/orders"
+                          href={`/dashboard/orders/${encodeURIComponent(order.orderNumber)}`}
                           className="inline-flex items-center justify-center px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors font-medium text-center"
                         >
                           View Details
@@ -253,9 +215,9 @@ export default function OrdersPage() {
                           </button>
                         )}
                         {order.status === 'delivered' && (
-                          <button className="inline-flex items-center justify-center px-6 py-2 border border-neutral-medium text-neutral-dark rounded-lg hover:border-primary hover:text-primary transition-all font-medium">
+                          <Link href={`/dashboard/orders/${encodeURIComponent(order.orderNumber)}`} className="inline-flex items-center justify-center px-6 py-2 border border-neutral-medium text-neutral-dark rounded-lg hover:border-primary hover:text-primary transition-all font-medium">
                             Reorder
-                          </button>
+                          </Link>
                         )}
                       </div>
                     </div>

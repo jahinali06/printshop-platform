@@ -22,6 +22,7 @@ interface AuthContextType {
     password: string;
     firstName: string;
     lastName: string;
+    marketingEmails?: boolean;
   }) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -112,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const register = async (data: { email: string; password: string; firstName: string; lastName: string }) => {
+  const register = async (data: { email: string; password: string; firstName: string; lastName: string; marketingEmails?: boolean }) => {
     try {
       const res = await apiClient.register(data);
       keep(res.user);

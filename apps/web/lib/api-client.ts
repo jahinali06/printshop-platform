@@ -32,6 +32,83 @@ export interface AccountSummary {
   recentOrders: AccountOrder[];
 }
 
+/** A basket line as the website keeps it (see contexts/cart-context.tsx). */
+export interface CartLine {
+  id: string;
+  productId: string;
+  name: string;
+  slug: string;
+  sku: string;
+  quantity: number;
+  price: number;
+  image?: string;
+  options: Record<string, string>;
+  config?: { selection: Record<string, string>; quantity: number; deliveryId: string };
+}
+
+export interface Address {
+  id: string;
+  firstName: string;
+  lastName: string;
+  company: string | null;
+  line1: string;
+  line2: string | null;
+  city: string;
+  county: string | null;
+  postcode: string;
+  country: string;
+  phone: string | null;
+  isDefault: boolean;
+}
+
+export type AddressInput = {
+  firstName: string;
+  lastName: string;
+  company?: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  county?: string;
+  postcode: string;
+  country?: string;
+  phone?: string;
+  isDefault?: boolean;
+};
+
+export interface Discount {
+  code: string;
+  description: string;
+  type: 'PERCENTAGE' | 'FIXED_AMOUNT' | 'FREE_SHIPPING';
+  amount: number;
+  freeShipping: boolean;
+}
+
+export interface OrderDetails {
+  orderNumber: string;
+  createdAt: string;
+  status: string;
+  subtotal: number;
+  shippingAmount: number;
+  discountAmount: number;
+  taxAmount: number;
+  total: number;
+  estimatedDelivery: string | null;
+  shippingAddress: Address;
+  items: { name: string; image?: string; options: Record<string, string>; quantity: number; unitPrice: number; totalPrice: number; line: CartLine }[];
+}
+
+export interface SavedQuote {
+  id: string;
+  quoteNumber: string;
+  createdAt: string;
+  validUntil: string;
+  expired: boolean;
+  subtotal: number;
+  total: number;
+  notes: string | null;
+  items: CartLine[];
+}
+
 interface AuthResponse {
   user: AuthUser;
   accessToken: string;
@@ -146,6 +223,7 @@ class ApiClient {
     password: string;
     firstName: string;
     lastName: string;
+    marketingEmails?: boolean;
   }) {
     const response = await this.request<AuthResponse>(
       '/api/auth/register',
@@ -296,6 +374,78 @@ class ApiClient {
   /** All orders of the signed-in customer, newest first. */
   async getMyOrders() {
     return this.request<AccountOrder[]>('/api/users/me/orders');
+  }
+
+  async updatePreferences(prefs: { emailNotifications?: boolean; marketingEmails?: boolean }) {
+    return this.request<any>('/api/users/me', { method: 'PATCH', body: JSON.stringify(prefs) });
+  }
+
+  async deleteAccount(password: string) {
+    return this.request<{ deleted: boolean; keptOrders: number }>('/api/users/me', {
+      method: 'DELETE',
+      body: JSON.stringify({ password }),
+    });
+  }
+
+  // Basket
+  async getCart() {
+    return this.request<{ items: CartLine[] }>('/api/cart');
+  }
+
+  async saveCart(items: CartLine[]) {
+    return this.request<{ saved: number }>('/api/cart', { method: 'PUT', body: JSON.stringify({ items }) });
+  }
+
+  // Discount codes
+  async checkDiscount(code: string, subtotal: number) {
+    return this.request<Discount>('/api/discounts/check', { method: 'POST', body: JSON.stringify({ code, subtotal }) });
+  }
+
+  // Orders
+  async placeOrder(data: {
+    shipping: AddressInput;
+    deliveryOption: 'standard' | 'express' | 'next-day';
+    items: CartLine[];
+    discountCode?: string;
+    customerNotes?: string;
+  }) {
+    return this.request<{ id: string; orderNumber: string; total: number }>('/api/orders', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async getOrder(orderNumber: string) {
+    return this.request<OrderDetails>(`/api/orders/${encodeURIComponent(orderNumber)}`);
+  }
+
+  // Quotes
+  async createQuote(items: CartLine[], notes?: string) {
+    return this.request<{ quoteNumber: string; total: number; validUntil: string }>('/api/quotes', {
+      method: 'POST',
+      body: JSON.stringify({ items, notes }),
+    });
+  }
+
+  async getQuotes() {
+    return this.request<SavedQuote[]>('/api/quotes');
+  }
+
+  // Addresses
+  async getAddresses() {
+    return this.request<Address[]>('/api/addresses');
+  }
+
+  async addAddress(address: AddressInput) {
+    return this.request<Address>('/api/addresses', { method: 'POST', body: JSON.stringify(address) });
+  }
+
+  async setDefaultAddress(id: string) {
+    return this.request<{ success: boolean }>(`/api/addresses/${id}/default`, { method: 'PATCH' });
+  }
+
+  async deleteAddress(id: string) {
+    return this.request<{ success: boolean }>(`/api/addresses/${id}`, { method: 'DELETE' });
   }
 
   async changePassword(currentPassword: string, newPassword: string) {

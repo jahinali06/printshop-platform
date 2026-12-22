@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { DashboardNav } from '@/components/dashboard/dashboard-nav';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
 import { apiClient, type AccountSummary } from '@/lib/api-client';
@@ -79,46 +80,7 @@ export default function DashboardPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sidebar Navigation */}
-          <aside className="lg:col-span-1">
-            <nav className="bg-white rounded-lg shadow-sm overflow-hidden">
-              <Link
-                href="/dashboard"
-                className="block px-4 py-3 bg-primary text-white font-medium"
-              >
-                Dashboard
-              </Link>
-              <Link
-                href="/dashboard/orders"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Orders
-              </Link>
-              <Link
-                href="/dashboard/designs"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Saved Designs
-              </Link>
-              <Link
-                href="/dashboard/profile"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Profile Settings
-              </Link>
-              <Link
-                href="/dashboard/addresses"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Addresses
-              </Link>
-              <Link
-                href="/dashboard/payment-methods"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Payment Methods
-              </Link>
-            </nav>
-          </aside>
+          <DashboardNav active="/dashboard" />
 
           {/* Main Content */}
           <main className="lg:col-span-3">
@@ -204,7 +166,7 @@ export default function DashboardPage() {
                           </div>
                         </div>
                         <Link
-                          href="/dashboard/orders"
+                          href={`/dashboard/orders/${encodeURIComponent(order.orderNumber)}`}
                           className="inline-flex items-center justify-center px-4 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-all font-medium"
                         >
                           View Order

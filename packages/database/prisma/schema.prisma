@@ -37,6 +37,9 @@ model User {
   phone     String?
   role      UserRole   @default(CUSTOMER)
   status    UserStatus @default(ACTIVE)
+  // Email preferences chosen by the customer (sign-up form and Profile page)
+  emailNotifications Boolean  @default(true)
+  marketingEmails    Boolean  @default(false)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 

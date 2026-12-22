@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { DashboardNav } from '@/components/dashboard/dashboard-nav';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
 import { apiClient } from '@/lib/api-client';
@@ -22,7 +23,11 @@ export default function ProfilePage() {
     null
   );
 
-  const { user, isLoading, refreshUser } = useAuth();
+  const { user, isLoading, refreshUser, logout } = useAuth();
+  // Email preferences, saved as soon as they are switched.
+  const [prefs, setPrefs] = useState({ emailNotifications: true, marketingEmails: false });
+  const [deleting, setDeleting] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
   const router = useRouter();
   // What is saved in the database, and what is being typed.
   const [saved, setSaved] = useState<ProfileForm>(EMPTY);
@@ -41,6 +46,7 @@ export default function ProfilePage() {
         const loaded = { firstName: u.firstName ?? '', lastName: u.lastName ?? '', email: u.email, phone: u.phone ?? '' };
         setSaved(loaded);
         setFormData(loaded);
+        setPrefs({ emailNotifications: u.emailNotifications ?? true, marketingEmails: u.marketingEmails ?? false });
       })
       .catch(() => setMessage({ type: 'error', text: 'We could not load your details. Please refresh the page.' }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -115,6 +121,33 @@ export default function ProfilePage() {
     }
   };
 
+  const togglePref = async (key: 'emailNotifications' | 'marketingEmails') => {
+    const next = { ...prefs, [key]: !prefs[key] };
+    setPrefs(next);
+    try {
+      await apiClient.updatePreferences({ [key]: next[key] });
+      flash('success', 'Email preferences saved.');
+    } catch (error) {
+      setPrefs(prefs); // put it back
+      flash('error', (error as Error).message || 'Could not save your preference.');
+    }
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!window.confirm('Delete your account? This cannot be undone.')) return;
+    setIsSaving(true);
+    setMessage(null);
+    try {
+      await apiClient.deleteAccount(deletePassword);
+      router.replace('/');
+      logout();
+    } catch (error) {
+      flash('error', (error as Error).message || 'Could not delete your account.');
+      setIsSaving(false);
+    }
+  };
+
   if (isLoading || !user) {
     return <div className="min-h-screen bg-neutral-light flex items-center justify-center text-neutral-dark">Loading your account…</div>;
   }
@@ -140,46 +173,7 @@ export default function ProfilePage() {
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sidebar Navigation */}
-          <aside className="lg:col-span-1">
-            <nav className="bg-white rounded-lg shadow-sm overflow-hidden">
-              <Link
-                href="/dashboard"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Dashboard
-              </Link>
-              <Link
-                href="/dashboard/orders"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Orders
-              </Link>
-              <Link
-                href="/dashboard/designs"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Saved Designs
-              </Link>
-              <Link
-                href="/dashboard/profile"
-                className="block px-4 py-3 bg-primary text-white font-medium"
-              >
-                Profile Settings
-              </Link>
-              <Link
-                href="/dashboard/addresses"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Addresses
-              </Link>
-              <Link
-                href="/dashboard/payment-methods"
-                className="block px-4 py-3 hover:bg-neutral-light transition-colors"
-              >
-                Payment Methods
-              </Link>
-            </nav>
-          </aside>
+          <DashboardNav active="/dashboard/profile" />
 
           {/* Main Content */}
           <main className="lg:col-span-3 space-y-6">
@@ -410,7 +404,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" className="sr-only peer" defaultChecked />
+                    <input type="checkbox" className="sr-only peer" checked={prefs.emailNotifications} onChange={() => togglePref('emailNotifications')} />
                     <div className="w-11 h-6 bg-neutral-medium peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-medium after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
@@ -425,7 +419,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" className="sr-only peer" />
+                    <input type="checkbox" className="sr-only peer" checked={prefs.marketingEmails} onChange={() => togglePref('marketingEmails')} />
                     <div className="w-11 h-6 bg-neutral-medium peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-medium after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
@@ -436,9 +430,28 @@ export default function ProfilePage() {
                 <p className="text-sm text-neutral-dark mb-4">
                   Once you delete your account, there is no going back. Please be certain.
                 </p>
-                <button className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium">
-                  Delete Account
-                </button>
+                {deleting ? (
+                  <form onSubmit={handleDeleteAccount} className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <input
+                      type="password"
+                      value={deletePassword}
+                      onChange={(e) => setDeletePassword(e.target.value)}
+                      placeholder="Enter your password to confirm"
+                      required
+                      className="flex-1 px-4 py-2 border border-neutral-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                    />
+                    <button type="submit" disabled={isSaving} className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium disabled:opacity-50">
+                      Delete my account
+                    </button>
+                    <button type="button" onClick={() => { setDeleting(false); setDeletePassword(''); }} className="px-4 py-2 text-neutral-dark hover:text-primary">
+                      Cancel
+                    </button>
+                  </form>
+                ) : (
+                  <button onClick={() => setDeleting(true)} className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium">
+                    Delete Account
+                  </button>
+                )}
               </div>
             </div>
           </main>

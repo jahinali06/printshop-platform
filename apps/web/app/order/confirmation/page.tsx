@@ -1,19 +1,34 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { OrderSummary } from '@/components/order/order-summary';
+import { useAuth } from '@/contexts/auth-context';
+import { apiClient, type OrderDetails } from '@/lib/api-client';
 
+// useSearchParams needs a Suspense boundary in this version of Next.js.
 export default function OrderConfirmationPage() {
+  return (
+    <Suspense fallback={null}>
+      <OrderConfirmation />
+    </Suspense>
+  );
+}
+
+function OrderConfirmation() {
   const searchParams = useSearchParams();
   const orderNumber = searchParams.get('order') || 'UNKNOWN';
+  const { user } = useAuth();
+  const [order, setOrder] = useState<OrderDetails | null>(null);
 
+  // Load the saved order from the database.
   useEffect(() => {
-    // Trigger confetti or celebration animation
-    console.log('Order placed successfully!', orderNumber);
-  }, [orderNumber]);
+    if (!user || orderNumber === 'UNKNOWN') return;
+    apiClient.getOrder(orderNumber).then(setOrder).catch(() => setOrder(null));
+  }, [user, orderNumber]);
 
   return (
     <main className="flex-1 bg-neutral-light py-12 px-6">
@@ -56,7 +71,7 @@ export default function OrderConfirmationPage() {
               <div className="text-right">
                 <p className="text-sm text-gray-600 mb-1">Order Date</p>
                 <p className="font-semibold text-gray-900">
-                  {new Date().toLocaleDateString('en-GB', {
+                  {new Date(order?.createdAt ?? Date.now()).toLocaleDateString('en-GB', {
                     day: 'numeric',
                     month: 'long',
                     year: 'numeric',
@@ -64,6 +79,12 @@ export default function OrderConfirmationPage() {
                 </p>
               </div>
             </div>
+
+            {order && (
+              <div className="mb-6 pb-6 border-b">
+                <OrderSummary order={order} />
+              </div>
+            )}
 
             <div className="space-y-4">
               <div>
@@ -74,9 +95,9 @@ export default function OrderConfirmationPage() {
                       <span className="text-primary font-bold text-sm">1</span>
                     </div>
                     <div>
-                      <p className="font-medium text-gray-900">Order Confirmation Email</p>
+                      <p className="font-medium text-gray-900">Order Saved</p>
                       <p className="text-sm text-gray-600">
-                        You'll receive an email confirmation shortly with your order details.
+                        Your order is saved to your account, where you can see it at any time.
                       </p>
                     </div>
                   </div>
@@ -131,9 +152,9 @@ export default function OrderConfirmationPage() {
                   <span className="text-2xl">📧</span>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-1">Email Confirmation</h3>
+                  <h3 className="font-semibold text-gray-900 mb-1">Payment</h3>
                   <p className="text-sm text-gray-600">
-                    Check your inbox for order details and receipt. If you don't see it, check your spam folder.
+                    Online payment isn't set up yet, so no money has been taken. We'll be in touch about paying for this order.
                   </p>
                 </div>
               </div>
@@ -160,7 +181,7 @@ export default function OrderConfirmationPage() {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button asChild variant="outline" size="lg">
-            <Link href="/dashboard/orders">View Order Details</Link>
+            <Link href={`/dashboard/orders/${encodeURIComponent(orderNumber)}`}>View Order Details</Link>
           </Button>
           <Button asChild size="lg">
             <Link href="/products">Continue Shopping</Link>

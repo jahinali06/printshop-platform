@@ -1,8 +1,8 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Post, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Patch, Post, Request, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AccountService } from './account.service';
-import { ChangePasswordDto, UpdateProfileDto } from './dto/account.dto';
+import { ChangePasswordDto, DeleteAccountDto, UpdateProfileDto } from './dto/account.dto';
 
 /** The signed-in customer's own account: dashboard summary, orders, profile and password. */
 @ApiTags('account')
@@ -28,6 +28,12 @@ export class AccountController {
   @ApiOperation({ summary: 'Update name and phone number' })
   updateProfile(@Request() req: any, @Body() dto: UpdateProfileDto) {
     return this.account.updateProfile(req.user.userId, dto);
+  }
+
+  @Delete()
+  @ApiOperation({ summary: 'Delete your account (needs your password)' })
+  deleteAccount(@Request() req: any, @Body() dto: DeleteAccountDto) {
+    return this.account.deleteAccount(req.user.userId, dto);
   }
 
   @Post('password')

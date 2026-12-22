@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/auth-context';
+import { nextPath } from '@/lib/next-path';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -17,13 +18,14 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
     acceptTerms: false,
+    marketingEmails: false,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Redirect if already signed in (in an effect: React does not allow navigating while drawing the page)
   useEffect(() => {
-    if (isAuthenticated) router.replace('/dashboard');
+    if (isAuthenticated) router.replace(nextPath());
   }, [isAuthenticated, router]);
 
   if (isAuthenticated) return null;
@@ -85,8 +87,9 @@ export default function RegisterPage() {
         lastName: formData.lastName,
         email: formData.email,
         password: formData.password,
+        marketingEmails: formData.marketingEmails,
       });
-      router.push('/dashboard');
+      router.push(nextPath());
     } catch (err) {
       setErrors({
         email: err instanceof Error ? err.message : 'Registration failed. Please try again.',
@@ -199,6 +202,9 @@ export default function RegisterPage() {
             <label className="flex items-start">
               <input
                 type="checkbox"
+                name="marketingEmails"
+                checked={formData.marketingEmails}
+                onChange={handleChange}
                 className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary mt-1"
               />
               <span className="ml-2 text-sm text-gray-700">

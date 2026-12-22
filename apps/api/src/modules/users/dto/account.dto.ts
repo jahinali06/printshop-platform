@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class UpdateProfileDto {
   @ApiProperty({ example: 'John', required: false })
@@ -19,6 +19,22 @@ export class UpdateProfileDto {
   @IsString()
   @MaxLength(30)
   phone?: string;
+
+  @ApiProperty({ required: false, description: 'Emails about orders' })
+  @IsOptional()
+  @IsBoolean()
+  emailNotifications?: boolean;
+
+  @ApiProperty({ required: false, description: 'Offers and printing tips' })
+  @IsOptional()
+  @IsBoolean()
+  marketingEmails?: boolean;
+}
+
+export class DeleteAccountDto {
+  @ApiProperty({ description: 'Current password, to confirm' })
+  @IsString()
+  password: string;
 }
 
 export class ChangePasswordDto {

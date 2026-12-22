@@ -2,7 +2,8 @@ import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/co
 import { OrderStatus, Prisma } from '@printbaskets/database';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../common/prisma.service';
-import { ChangePasswordDto, UpdateProfileDto } from './dto/account.dto';
+import { randomBytes } from 'crypto';
+import { ChangePasswordDto, DeleteAccountDto, UpdateProfileDto } from './dto/account.dto';
 
 /** The simple order states the customer dashboard shows. */
 export type DashboardStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
@@ -81,8 +82,17 @@ export class AccountService {
     const clean = (v?: string) => (v === undefined ? undefined : v.trim() || null);
     const user = await this.prisma.user.update({
       where: { id: userId },
-      data: { firstName: clean(dto.firstName), lastName: clean(dto.lastName), phone: clean(dto.phone) },
-      select: { id: true, email: true, firstName: true, lastName: true, phone: true, role: true, createdAt: true },
+      data: {
+        firstName: clean(dto.firstName),
+        lastName: clean(dto.lastName),
+        phone: clean(dto.phone),
+        emailNotifications: dto.emailNotifications,
+        marketingEmails: dto.marketingEmails,
+      },
+      select: {
+        id: true, email: true, firstName: true, lastName: true, phone: true, role: true, createdAt: true,
+        emailNotifications: true, marketingEmails: true,
+      },
     });
     return user;
   }
@@ -96,4 +106,46 @@ export class AccountService {
     await this.prisma.user.update({ where: { id: userId }, data: { password: await bcrypt.hash(dto.newPassword, 10) } });
     return { success: true };
   }
+
+  /**
+   * Deletes the customer's account after checking their password.
+   * Customers with orders are kept for the shop's records but closed and stripped of personal details;
+   * everyone else is removed completely.
+   */
+  async deleteAccount(userId: string, dto: DeleteAccountDto) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { password: true, role: true } });
+    if (!user) throw new NotFoundException('User not found');
+    if (!(await bcrypt.compare(dto.password, user.password))) {
+      throw new UnauthorizedException('Your password is not correct');
+    }
+    if (user.role !== 'CUSTOMER') {
+      throw new UnauthorizedException('Staff accounts cannot be deleted here');
+    }
+    const orders = await this.prisma.order.count({ where: { userId } });
+    if (orders > 0) {
+      await this.prisma.$transaction([
+        this.prisma.cart.deleteMany({ where: { userId } }),
+        this.prisma.user.update({
+          where: { id: userId },
+          data: {
+            status: 'INACTIVE',
+            email: `deleted-${userId}@deleted.printbaskets.invalid`,
+            password: await bcrypt.hash(randomBytes(24).toString('hex'), 10),
+            firstName: null,
+            lastName: null,
+            phone: null,
+            marketingEmails: false,
+            emailNotifications: false,
+          },
+        }),
+      ]);
+      return { deleted: true, keptOrders: orders };
+    }
+    await this.prisma.$transaction([
+      this.prisma.quote.deleteMany({ where: { userId } }),
+      this.prisma.user.delete({ where: { id: userId } }),
+    ]);
+    return { deleted: true, keptOrders: 0 };
+  }
 }
+

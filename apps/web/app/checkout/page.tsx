@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/contexts/cart-context';
 import { useAuth } from '@/contexts/auth-context';
@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
+import { apiClient, type Address, type Discount } from '@/lib/api-client';
+import { DISCOUNT_KEY } from '@/lib/discount';
 
 type CheckoutStep = 'shipping' | 'delivery' | 'payment' | 'review';
 
@@ -36,7 +38,10 @@ interface DeliveryOption {
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, clearCart } = useCart();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
+  const [orderError, setOrderError] = useState('');
+  const [savedAddresses, setSavedAddresses] = useState<Address[]>([]);
+  const [discount, setDiscount] = useState<Discount | null>(null);
   const [currentStep, setCurrentStep] = useState<CheckoutStep>('shipping');
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -82,9 +87,80 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'paypal'>('card');
 
   const vatRate = 0.2;
-  const deliveryPrice = deliveryOptions.find((d) => d.id === selectedDelivery)?.price || 0;
-  const vat = (subtotal + deliveryPrice) * vatRate;
-  const total = subtotal + deliveryPrice + vat;
+  const listedDelivery = deliveryOptions.find((d) => d.id === selectedDelivery)?.price || 0;
+  const deliveryPrice = discount?.freeShipping ? 0 : listedDelivery;
+  const discountAmount = discount?.amount ?? 0;
+  const vat = (subtotal - discountAmount + deliveryPrice) * vatRate;
+  const total = subtotal - discountAmount + deliveryPrice + vat;
+
+  const fillFromAddress = (a: Address) =>
+    setShippingDetails((d) => ({
+      ...d,
+      firstName: a.firstName,
+      lastName: a.lastName,
+      phone: a.phone ?? d.phone,
+      addressLine1: a.line1,
+      addressLine2: a.line2 ?? '',
+      city: a.city,
+      county: a.county ?? '',
+      postcode: a.postcode,
+      country: a.country,
+    }));
+
+  // Once signed in: fill in their details and default address from the database.
+  useEffect(() => {
+    if (!user) return;
+    setShippingDetails((d) => ({
+      ...d,
+      firstName: d.firstName || user.firstName,
+      lastName: d.lastName || user.lastName,
+      email: d.email || user.email,
+    }));
+    apiClient
+      .getAddresses()
+      .then((list) => {
+        setSavedAddresses(list);
+        const preferred = list.find((a) => a.isDefault) ?? list[0];
+        if (preferred) fillFromAddress(preferred);
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // A discount code applied in the basket is checked again here, against the current basket.
+  useEffect(() => {
+    const code = sessionStorage.getItem(DISCOUNT_KEY);
+    if (!code || items.length === 0) return;
+    apiClient
+      .checkDiscount(code, subtotal)
+      .then(setDiscount)
+      .catch(() => {
+        setDiscount(null);
+        sessionStorage.removeItem(DISCOUNT_KEY);
+      });
+  }, [subtotal, items.length]);
+
+  // Orders belong to an account, so checking out needs a sign-in (the basket is kept).
+  if (!authLoading && !user && items.length > 0) {
+    return (
+      <main className="flex-1 py-12 px-6">
+        <div className="container mx-auto max-w-md text-center">
+          <h1 className="font-heading text-3xl font-bold mb-4">Sign in to check out</h1>
+          <p className="text-gray-600 mb-8">
+            Your order is saved to your account so you can track it. Your basket will be kept.
+          </p>
+          <div className="flex flex-col gap-3">
+            <Button asChild size="lg">
+              <Link href="/login?next=/checkout">Sign in</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/register?next=/checkout">Create an account</Link>
+            </Button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   // Redirect if cart is empty
   if (items.length === 0) {
@@ -117,12 +193,33 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async () => {
     setIsProcessing(true);
-
-    // TODO: Implement actual order creation API call
-    setTimeout(() => {
+    setOrderError('');
+    try {
+      const d = shippingDetails;
+      const order = await apiClient.placeOrder({
+        shipping: {
+          firstName: d.firstName,
+          lastName: d.lastName,
+          line1: d.addressLine1,
+          line2: d.addressLine2 || undefined,
+          city: d.city,
+          county: d.county || undefined,
+          postcode: d.postcode,
+          country: d.country,
+          phone: d.phone || undefined,
+          isDefault: d.saveAddress || undefined,
+        },
+        deliveryOption: selectedDelivery as 'standard' | 'express' | 'next-day',
+        items,
+        discountCode: discount?.code,
+      });
+      sessionStorage.removeItem(DISCOUNT_KEY);
       clearCart();
-      router.push('/order/confirmation?order=ORD-2024-001');
-    }, 2000);
+      router.push(`/order/confirmation?order=${encodeURIComponent(order.orderNumber)}`);
+    } catch (error) {
+      setOrderError((error as Error).message || 'Your order could not be placed. Please try again.');
+      setIsProcessing(false);
+    }
   };
 
   const steps = [
@@ -183,6 +280,26 @@ export default function CheckoutPage() {
                 <CardContent className="p-6">
                   <h2 className="font-heading text-2xl font-bold mb-6">Shipping Information</h2>
                   <form onSubmit={handleShippingSubmit} className="space-y-4">
+                    {savedAddresses.length > 0 && (
+                      <label className="block">
+                        <span className="block text-sm font-medium text-gray-700 mb-1">Use a saved address</span>
+                        <select
+                          className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-primary focus:outline-none"
+                          defaultValue=""
+                          onChange={(e) => {
+                            const a = savedAddresses.find((x) => x.id === e.target.value);
+                            if (a) fillFromAddress(a);
+                          }}
+                        >
+                          <option value="" disabled>Choose an address…</option>
+                          {savedAddresses.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.firstName} {a.lastName}, {a.line1}, {a.city} {a.postcode}{a.isDefault ? ' (default)' : ''}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <div className="grid grid-cols-2 gap-4">
                       <Input
                         label="First Name"
@@ -277,7 +394,7 @@ export default function CheckoutPage() {
                       />
                     </div>
 
-                    {isAuthenticated && (
+                    {(
                       <label className="flex items-center">
                         <input
                           type="checkbox"
@@ -290,7 +407,7 @@ export default function CheckoutPage() {
                           }
                           className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary mr-2"
                         />
-                        <span className="text-sm text-gray-700">Save this address for future orders</span>
+                        <span className="text-sm text-gray-700">Make this my default address (addresses you use are saved to your account)</span>
                       </label>
                     )}
 
@@ -415,7 +532,7 @@ export default function CheckoutPage() {
 
                   <div className="bg-light-bg border border-accent/40 rounded-lg p-4 mb-6">
                     <p className="text-sm text-gray-800">
-                      <strong>🔒 Secure Payment:</strong> Your payment information is encrypted and secure. We never store your card details.
+                      <strong>Payment is not set up yet.</strong> Your order will be saved to your account as awaiting payment, and no money will be taken.
                     </p>
                   </div>
 
@@ -506,6 +623,9 @@ export default function CheckoutPage() {
                     </div>
                   </div>
 
+                  {orderError && (
+                    <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{orderError}</div>
+                  )}
                   <div className="flex gap-4">
                     <Button
                       type="button"
@@ -539,6 +659,12 @@ export default function CheckoutPage() {
                     <span>Subtotal ({items.length} items)</span>
                     <span>£{subtotal.toFixed(2)}</span>
                   </div>
+                  {discount && (
+                    <div className="flex justify-between text-success">
+                      <span>Discount ({discount.code})</span>
+                      <span>{discount.freeShipping ? 'Free delivery' : `−£${discountAmount.toFixed(2)}`}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-gray-700">
                     <span>Delivery</span>
                     <span>{deliveryPrice === 0 ? 'FREE' : `£${deliveryPrice.toFixed(2)}`}</span>

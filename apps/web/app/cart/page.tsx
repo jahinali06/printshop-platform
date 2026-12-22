@@ -1,6 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/auth-context';
+import { apiClient, type Discount } from '@/lib/api-client';
+import { DISCOUNT_KEY } from '@/lib/discount';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Pencil } from 'lucide-react';
@@ -12,11 +17,72 @@ const editHref = (item: CartItem) =>
 
 export default function CartPage() {
   const { items, subtotal, updateQuantity, removeItem } = useCart();
+  const { user } = useAuth();
+  const router = useRouter();
+  const [codeInput, setCodeInput] = useState('');
+  const [discount, setDiscount] = useState<Discount | null>(null);
+  const [codeMessage, setCodeMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [quoteState, setQuoteState] = useState<{ busy?: boolean; ok?: string; error?: string }>({});
 
+  // Re-check a code already applied (the basket may have changed since).
+  useEffect(() => {
+    const code = sessionStorage.getItem(DISCOUNT_KEY);
+    if (!code || items.length === 0) return;
+    apiClient
+      .checkDiscount(code, subtotal)
+      .then((d) => {
+        setDiscount(d);
+        setCodeInput(d.code);
+      })
+      .catch((e) => {
+        setDiscount(null);
+        sessionStorage.removeItem(DISCOUNT_KEY);
+        setCodeMessage({ ok: false, text: (e as Error).message });
+      });
+  }, [subtotal, items.length]);
+
+  const applyCode = async () => {
+    setCodeMessage(null);
+    if (!codeInput.trim()) return;
+    try {
+      const d = await apiClient.checkDiscount(codeInput, subtotal);
+      setDiscount(d);
+      sessionStorage.setItem(DISCOUNT_KEY, d.code);
+      setCodeMessage({ ok: true, text: d.freeShipping ? 'Free delivery applied' : `You save £${d.amount.toFixed(2)}` });
+    } catch (e) {
+      setDiscount(null);
+      sessionStorage.removeItem(DISCOUNT_KEY);
+      setCodeMessage({ ok: false, text: (e as Error).message });
+    }
+  };
+
+  const removeCode = () => {
+    setDiscount(null);
+    setCodeInput('');
+    setCodeMessage(null);
+    sessionStorage.removeItem(DISCOUNT_KEY);
+  };
+
+  // Saves the whole basket as a quote in the customer's account (valid 30 days).
+  const requestQuote = async () => {
+    if (!user) {
+      router.push('/login?next=/cart');
+      return;
+    }
+    setQuoteState({ busy: true });
+    try {
+      const q = await apiClient.createQuote(items);
+      setQuoteState({ ok: `Quote ${q.quoteNumber} saved to your account. It is valid for 30 days.` });
+    } catch (e) {
+      setQuoteState({ error: (e as Error).message || 'Could not save the quote. Please try again.' });
+    }
+  };
+
+  const discountAmount = discount?.amount ?? 0;
   const vatRate = 0.2;
-  const vat = subtotal * vatRate;
-  const shipping = 0; // Free shipping
-  const total = subtotal + vat + shipping;
+  const vat = (subtotal - discountAmount) * vatRate;
+  const shipping = 0; // Delivery is chosen at checkout
+  const total = subtotal - discountAmount + vat + shipping;
 
   const isEmpty = items.length === 0;
 
@@ -155,6 +221,12 @@ export default function CartPage() {
                       <span>Subtotal</span>
                       <span>£{subtotal.toFixed(2)}</span>
                     </div>
+                    {discount && discountAmount > 0 && (
+                      <div className="flex justify-between text-success">
+                        <span>Discount ({discount.code})</span>
+                        <span>−£{discountAmount.toFixed(2)}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between text-gray-700">
                       <span>VAT (20%)</span>
                       <span>£{vat.toFixed(2)}</span>
@@ -179,14 +251,30 @@ export default function CartPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Discount Code
                     </label>
-                    <div className="flex gap-2">
+                    <form
+                      className="flex gap-2"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        applyCode();
+                      }}
+                    >
                       <input
                         type="text"
                         placeholder="Enter code"
-                        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                        value={codeInput}
+                        onChange={(e) => setCodeInput(e.target.value)}
+                        disabled={!!discount}
+                        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-gray-50"
                       />
-                      <Button variant="outline">Apply</Button>
-                    </div>
+                      {discount ? (
+                        <Button type="button" variant="outline" onClick={removeCode}>Remove</Button>
+                      ) : (
+                        <Button type="submit" variant="outline">Apply</Button>
+                      )}
+                    </form>
+                    {codeMessage && (
+                      <p className={`mt-2 text-sm ${codeMessage.ok ? 'text-success' : 'text-red-600'}`}>{codeMessage.text}</p>
+                    )}
                   </div>
 
                   {/* Checkout Button */}
@@ -196,11 +284,15 @@ export default function CartPage() {
                     </Link>
                   </Button>
 
-                  <Button asChild variant="outline" className="w-full">
-                    <Link href="/quote">
-                      Request a Quote
-                    </Link>
+                  <Button variant="outline" className="w-full" onClick={requestQuote} isLoading={quoteState.busy}>
+                    {user ? 'Save as a Quote' : 'Sign in to Save a Quote'}
                   </Button>
+                  {quoteState.ok && (
+                    <p className="mt-2 text-sm text-success">
+                      {quoteState.ok} <Link href="/dashboard/quotes" className="underline">View quotes</Link>
+                    </p>
+                  )}
+                  {quoteState.error && <p className="mt-2 text-sm text-red-600">{quoteState.error}</p>}
 
                   {/* Trust Badges */}
                   <div className="mt-6 pt-6 border-t border-gray-200">
