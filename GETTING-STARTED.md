@@ -1,8 +1,8 @@
-# Getting Started with PrintShop Platform
+# Getting Started with PrintBaskets
 
 ## 🎉 Project Successfully Initialized!
 
-The PrintShop Platform foundation has been set up with a complete architecture ready for e-commerce development.
+The PrintBaskets foundation has been set up with a complete architecture ready for e-commerce development.
 
 ## 📁 Project Structure
 
@@ -102,7 +102,7 @@ printshop-platform/
 
    Edit `packages/database/.env`:
    ```env
-   DATABASE_URL="postgresql://user:password@localhost:5432/printshop?schema=public"
+   DATABASE_URL="postgresql://user:password@localhost:5432/printbaskets?schema=public"
    ```
 
 4. **Initialize the database**
@@ -127,29 +127,29 @@ This will start:
 
 ```bash
 # Frontend only
-npx pnpm --filter @printshop/web dev
+npx pnpm --filter @printbaskets/web dev
 
 # Backend only
-npx pnpm --filter @printshop/api dev
+npx pnpm --filter @printbaskets/api dev
 ```
 
 ### Database Commands
 
 ```bash
 # Generate Prisma Client
-npx pnpm --filter @printshop/database db:generate
+npx pnpm --filter @printbaskets/database db:generate
 
 # Push schema to database (development)
-npx pnpm --filter @printshop/database db:push
+npx pnpm --filter @printbaskets/database db:push
 
 # Create migration (production)
-npx pnpm --filter @printshop/database db:migrate
+npx pnpm --filter @printbaskets/database db:migrate
 
 # Open Prisma Studio (database GUI)
-npx pnpm --filter @printshop/database db:studio
+npx pnpm --filter @printbaskets/database db:studio
 
 # Seed database with sample data (TODO: needs to be created)
-npx pnpm --filter @printshop/database db:seed
+npx pnpm --filter @printbaskets/database db:seed
 ```
 
 ### Build for Production
@@ -159,8 +159,8 @@ npx pnpm --filter @printshop/database db:seed
 npx pnpm build
 
 # Build specific app
-npx pnpm --filter @printshop/web build
-npx pnpm --filter @printshop/api build
+npx pnpm --filter @printbaskets/web build
+npx pnpm --filter @printbaskets/api build
 ```
 
 ## 📋 Next Steps

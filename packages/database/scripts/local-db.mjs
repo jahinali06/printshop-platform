@@ -1,6 +1,6 @@
 // Runs a project-local PostgreSQL server for development (no system install needed).
 // Data lives in packages/database/.local-db (gitignored) and persists between runs.
-// Usage: pnpm --filter @printshop/database db:local   (Ctrl+C to stop)
+// Usage: pnpm --filter @printbaskets/database db:local   (Ctrl+C to stop)
 import EmbeddedPostgres from 'embedded-postgres';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const databaseDir = join(here, '..', '.local-db');
 const port = Number(process.env.LOCAL_DB_PORT ?? 5432);
-const dbName = 'printshop';
+const dbName = 'printbaskets';
 
 const pg = new EmbeddedPostgres({
   databaseDir,

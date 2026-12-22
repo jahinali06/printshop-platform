@@ -413,8 +413,8 @@ export default function CheckoutPage() {
                     </label>
                   </div>
 
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                    <p className="text-sm text-blue-800">
+                  <div className="bg-light-bg border border-accent/40 rounded-lg p-4 mb-6">
+                    <p className="text-sm text-gray-800">
                       <strong>🔒 Secure Payment:</strong> Your payment information is encrypted and secure. We never store your card details.
                     </p>
                   </div>

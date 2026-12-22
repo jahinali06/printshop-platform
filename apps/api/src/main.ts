@@ -26,7 +26,7 @@ async function bootstrap() {
 
   // Swagger documentation
   const config = new DocumentBuilder()
-    .setTitle('PrintShop Platform API')
+    .setTitle('PrintBaskets API')
     .setDescription('E-Commerce Online Printing & Dropshipping Platform API')
     .setVersion('1.0')
     .addBearerAuth()

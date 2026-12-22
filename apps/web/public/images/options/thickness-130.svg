@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="block" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8d4cd"/><stop offset="1" stop-color="#bdb7ad"/></linearGradient>
+    <filter id="s"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <defs><filter id="tileMarble" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="turbulence" baseFrequency="0.011 0.022" numOctaves="4" seed="3" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="a"/>
+  <feComponentTransfer in="a" result="v"><feFuncA type="table" tableValues="0.7 0.4 0.1 0 0 0 0 0 0 0 0 0"/></feComponentTransfer>
+  <feFlood flood-color="#b8955a" result="vc"/><feComposite in="vc" in2="v" operator="in" result="veins"/>
+  <feFlood flood-color="#f3eee6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="veins"/></feMerge>
+</filter><linearGradient id="tileSun" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0.05"/></linearGradient></defs>
+<rect width="200" height="200" filter="url(#tileMarble)"/><rect width="200" height="200" fill="url(#tileSun)"/>
+  <ellipse cx="120" cy="186" rx="70" ry="6" fill="#000" opacity="0.12" filter="url(#s)"/>
+  <rect x="10" y="96.73947368421052" width="94" height="84" rx="3" fill="url(#block)"/>
+  <rect x="10" y="96.73947368421052" width="94" height="3" fill="#fff" opacity="0.5"/>
+  <path d="M20,96 L104,96 C136.8,96.0 131.5,141.7 146.3,166.2" fill="none" stroke="#8d877e" stroke-width="3.08" stroke-linecap="butt"/>
+  <path d="M20,96 L104,96 C136.8,96.0 131.5,141.7 146.3,166.2" fill="none" stroke="#ffffff" stroke-width="1.48" stroke-linecap="butt"/>
+</svg>

@@ -1,7 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/auth-context';
+import { apiClient } from '@/lib/api-client';
+
+interface ProfileForm {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+}
+
+const EMPTY: ProfileForm = { firstName: '', lastName: '', email: '', phone: '' };
 
 export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
@@ -10,15 +22,29 @@ export default function ProfilePage() {
     null
   );
 
-  // Mock user data - will be replaced with real API calls
-  const [formData, setFormData] = useState({
-    firstName: 'John',
-    lastName: 'Doe',
-    email: 'john.doe@example.com',
-    phone: '+44 7700 900000',
-    company: 'Example Ltd',
-    vatNumber: 'GB123456789',
-  });
+  const { user, isLoading, refreshUser } = useAuth();
+  const router = useRouter();
+  // What is saved in the database, and what is being typed.
+  const [saved, setSaved] = useState<ProfileForm>(EMPTY);
+  const [formData, setFormData] = useState<ProfileForm>(EMPTY);
+
+  // Signed-out visitors go to the login page.
+  useEffect(() => {
+    if (!isLoading && !user) router.replace('/login');
+  }, [isLoading, user, router]);
+
+  useEffect(() => {
+    if (!user) return;
+    apiClient
+      .getCurrentUser()
+      .then((u) => {
+        const loaded = { firstName: u.firstName ?? '', lastName: u.lastName ?? '', email: u.email, phone: u.phone ?? '' };
+        setSaved(loaded);
+        setFormData(loaded);
+      })
+      .catch(() => setMessage({ type: 'error', text: 'We could not load your details. Please refresh the page.' }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   const [passwordData, setPasswordData] = useState({
     currentPassword: '',
@@ -36,53 +62,62 @@ export default function ProfilePage() {
     setPasswordData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const flash = (type: 'success' | 'error', text: string) => {
+    setMessage({ type, text });
+    if (type === 'success') setTimeout(() => setMessage(null), 3000);
+  };
+
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
     setMessage(null);
-
-    // TODO: Implement actual API call
-    setTimeout(() => {
-      setIsSaving(false);
+    try {
+      const u = await apiClient.updateCurrentUser({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        phone: formData.phone,
+      });
+      const next = { firstName: u.firstName ?? '', lastName: u.lastName ?? '', email: u.email, phone: u.phone ?? '' };
+      setSaved(next);
+      setFormData(next);
       setIsEditing(false);
-      setMessage({ type: 'success', text: 'Profile updated successfully!' });
-      setTimeout(() => setMessage(null), 3000);
-    }, 1000);
+      await refreshUser(); // so the name in the header updates too
+      flash('success', 'Profile updated successfully!');
+    } catch (error) {
+      flash('error', (error as Error).message || 'Could not save your details. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSaving(true);
     setMessage(null);
 
-    // Basic validation
     if (passwordData.newPassword.length < 8) {
-      setMessage({
-        type: 'error',
-        text: 'Password must be at least 8 characters long',
-      });
-      setIsSaving(false);
+      flash('error', 'Password must be at least 8 characters long');
       return;
     }
-
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setMessage({ type: 'error', text: 'Passwords do not match' });
-      setIsSaving(false);
+      flash('error', 'Passwords do not match');
       return;
     }
 
-    // TODO: Implement actual API call
-    setTimeout(() => {
+    setIsSaving(true);
+    try {
+      await apiClient.changePassword(passwordData.currentPassword, passwordData.newPassword);
+      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      flash('success', 'Password changed successfully!');
+    } catch (error) {
+      flash('error', (error as Error).message || 'Could not change your password. Please try again.');
+    } finally {
       setIsSaving(false);
-      setPasswordData({
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: '',
-      });
-      setMessage({ type: 'success', text: 'Password changed successfully!' });
-      setTimeout(() => setMessage(null), 3000);
-    }, 1000);
+    }
   };
+
+  if (isLoading || !user) {
+    return <div className="min-h-screen bg-neutral-light flex items-center justify-center text-neutral-dark">Loading your account…</div>;
+  }
 
   return (
     <div className="min-h-screen bg-neutral-light">
@@ -229,8 +264,9 @@ export default function ProfilePage() {
                       id="email"
                       name="email"
                       value={formData.email}
-                      onChange={handleInputChange}
-                      disabled={!isEditing}
+                      readOnly
+                      disabled
+                      title="Your email is your login and can't be changed here"
                       className="w-full px-4 py-2 border border-neutral-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-neutral-light disabled:cursor-not-allowed"
                       required
                     />
@@ -254,41 +290,6 @@ export default function ProfilePage() {
                     />
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="company"
-                      className="block text-sm font-medium text-neutral-dark mb-2"
-                    >
-                      Company Name (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      id="company"
-                      name="company"
-                      value={formData.company}
-                      onChange={handleInputChange}
-                      disabled={!isEditing}
-                      className="w-full px-4 py-2 border border-neutral-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-neutral-light disabled:cursor-not-allowed"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="vatNumber"
-                      className="block text-sm font-medium text-neutral-dark mb-2"
-                    >
-                      VAT Number (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      id="vatNumber"
-                      name="vatNumber"
-                      value={formData.vatNumber}
-                      onChange={handleInputChange}
-                      disabled={!isEditing}
-                      className="w-full px-4 py-2 border border-neutral-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-neutral-light disabled:cursor-not-allowed"
-                    />
-                  </div>
                 </div>
 
                 {isEditing && (
@@ -302,7 +303,10 @@ export default function ProfilePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setIsEditing(false)}
+                      onClick={() => {
+                        setFormData(saved);
+                        setIsEditing(false);
+                      }}
                       disabled={isSaving}
                       className="px-6 py-2 border border-neutral-medium text-neutral-dark rounded-lg hover:border-primary hover:text-primary transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                     >

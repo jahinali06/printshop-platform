@@ -19,16 +19,16 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "PrintShop Platform - Online Printing & Dropshipping",
+  title: "PrintBaskets - Online Printing & Dropshipping",
   description: "Professional printing services, custom merchandise, and dropshipping for businesses and individuals",
   keywords: ["printing", "business cards", "flyers", "merchandise", "dropshipping", "custom products"],
-  authors: [{ name: "PrintShop Platform" }],
+  authors: [{ name: "PrintBaskets" }],
   openGraph: {
     type: "website",
     locale: "en_GB",
-    title: "PrintShop Platform",
+    title: "PrintBaskets",
     description: "Professional printing services and custom merchandise",
-    siteName: "PrintShop Platform",
+    siteName: "PrintBaskets",
   },
 };
 

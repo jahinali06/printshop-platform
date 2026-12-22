@@ -15,6 +15,14 @@ export interface CartItem {
     [key: string]: string;
   };
   variantId?: string;
+  /** The exact choices made on the product page, so the item can be reopened and edited from the basket. */
+  config?: CartItemConfig;
+}
+
+export interface CartItemConfig {
+  selection: { [groupId: string]: string };
+  quantity: number;
+  deliveryId: string;
 }
 
 interface CartContextType {
@@ -23,6 +31,8 @@ interface CartContextType {
   subtotal: number;
   addItem: (item: Omit<CartItem, 'id'>) => void;
   removeItem: (itemId: string) => void;
+  /** Swaps a basket line for an edited version, keeping its place and how many of it are in the basket. */
+  replaceItem: (itemId: string, item: Omit<CartItem, 'id'>) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
   isInCart: (productId: string, options?: { [key: string]: string }) => boolean;
@@ -34,6 +44,8 @@ const CART_STORAGE_KEY = 'printshop_cart';
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  // Saving waits until the stored basket has been read, so a page load never wipes it.
+  const [loaded, setLoaded] = useState(false);
 
   // Load cart from localStorage on mount
   useEffect(() => {
@@ -45,12 +57,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         console.error('Failed to parse cart:', error);
       }
     }
+    setLoaded(true);
   }, []);
 
   // Save cart to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-  }, [items]);
+    if (loaded) localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+  }, [items, loaded]);
 
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
   const subtotal = items.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -93,6 +106,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const replaceItem = (itemId: string, itemData: Omit<CartItem, 'id'>) => {
+    const newId = generateItemId(itemData.productId, itemData.options);
+    setItems((currentItems) => {
+      const old = currentItems.find((item) => item.id === itemId);
+      if (!old) return [...currentItems, { ...itemData, id: newId }];
+      const edited: CartItem = { ...itemData, id: newId, quantity: old.quantity };
+      const twin = currentItems.find((item) => item.id === newId && item.id !== itemId);
+      if (twin) {
+        // The edit made it identical to another line: merge the two.
+        return currentItems
+          .filter((item) => item.id !== itemId)
+          .map((item) => (item.id === newId ? { ...item, quantity: item.quantity + old.quantity } : item));
+      }
+      return currentItems.map((item) => (item.id === itemId ? edited : item));
+    });
+  };
+
   const removeItem = (itemId: string) => {
     setItems((currentItems) => currentItems.filter((item) => item.id !== itemId));
   };
@@ -132,6 +162,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     subtotal,
     addItem,
     removeItem,
+    replaceItem,
     updateQuantity,
     clearCart,
     isInCart,

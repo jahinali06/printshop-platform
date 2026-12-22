@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🚀 PrintShop Platform - Quick Start"
+echo "🚀 PrintBaskets - Quick Start"
 echo "===================================="
 echo ""
 

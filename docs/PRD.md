@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-The PrintShop Platform is a production-ready e-commerce solution for a UK-based online printing and dropshipping business. It combines commercial printing, print-on-demand merchandise, multi-supplier dropshipping, and online product personalization into a single cohesive platform.
+The PrintBaskets is a production-ready e-commerce solution for a UK-based online printing and dropshipping business. It combines commercial printing, print-on-demand merchandise, multi-supplier dropshipping, and online product personalization into a single cohesive platform.
 
 ## 2. Business Model
 

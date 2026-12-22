@@ -13,7 +13,7 @@ export const mockProducts = [
     requiresArtwork: true,
     category: { id: '1', name: 'Business Stationery', slug: 'business-stationery' },
     images: [
-      { id: '1', url: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800', alt: 'Business Cards' }
+      { id: '1', url: 'https://images.unsplash.com/photo-1599590984817-0c15f31b1fa5?w=800', alt: 'Business Cards' }
     ],
     options: [
       {
@@ -41,17 +41,17 @@ export const mockProducts = [
   },
   {
     id: '2',
-    name: 'Flyers A5',
-    slug: 'flyers-a5',
+    name: 'Classic Flyers',
+    slug: 'classic-flyers',
     sku: 'FLY-A5-001',
-    description: 'Eye-catching A5 flyers for promotions and events',
-    longDescription: 'High-impact A5 flyers perfect for promoting your business, events, or special offers. Printed on quality paper with vibrant colors.',
-    basePrice: '35.00',
+    description: 'Flyers in 11 sizes and a range of papers, priced for every print run',
+    longDescription: 'Classic flyers in 11 sizes and a range of papers and finishes, from 25 to 25,000 copies.',
+    basePrice: '16.50',
     status: 'ACTIVE',
     requiresArtwork: true,
     category: { id: '2', name: 'Marketing Materials', slug: 'marketing-materials' },
     images: [
-      { id: '2', url: 'https://images.unsplash.com/photo-1546975490-e8b92a360b24?w=800', alt: 'Flyers' }
+      { id: '2', url: 'https://images.unsplash.com/photo-1658863025658-4a259cc68fc9?w=800', alt: 'Flyers' }
     ],
     options: [
       {
@@ -129,7 +129,7 @@ export const mockProducts = [
     requiresArtwork: true,
     category: { id: '4', name: 'Large Format Printing', slug: 'large-format' },
     images: [
-      { id: '4', url: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=800', alt: 'Banners' }
+      { id: '4', url: 'https://images.unsplash.com/photo-1543487945-139a97f387d5?w=800', alt: 'Banners' }
     ],
     options: [
       {
@@ -204,7 +204,7 @@ export const mockProducts = [
     requiresArtwork: true,
     category: { id: '1', name: 'Business Stationery', slug: 'business-stationery' },
     images: [
-      { id: '6', url: 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=800', alt: 'Letterheads' }
+      { id: '6', url: 'https://images.unsplash.com/photo-1776762249712-430700fed7a3?w=800', alt: 'Letterheads' }
     ],
     options: [
       {
@@ -234,7 +234,7 @@ export const mockProducts = [
 
 export const mockUser = {
   id: 'user-1',
-  email: 'admin@printshop.com',
+  email: 'admin@printbaskets.co.uk',
   firstName: 'Admin',
   lastName: 'User',
   role: 'ADMIN',

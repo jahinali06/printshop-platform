@@ -1,7 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/auth-context';
+import { apiClient } from '@/lib/api-client';
 
 interface Order {
   id: string;
@@ -25,53 +28,26 @@ const statusColors = {
 export default function OrdersPage() {
   const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all');
 
-  // Mock data - will be replaced with real API calls
-  const allOrders: Order[] = [
-    {
-      id: '1',
-      orderNumber: 'ORD-2024-001',
-      date: '2024-11-15',
-      status: 'processing',
-      total: 125.50,
-      itemCount: 3,
-      estimatedDelivery: '2024-11-22',
-    },
-    {
-      id: '2',
-      orderNumber: 'ORD-2024-002',
-      date: '2024-11-10',
-      status: 'shipped',
-      total: 89.99,
-      itemCount: 1,
-      trackingNumber: 'TRK123456789GB',
-      estimatedDelivery: '2024-11-18',
-    },
-    {
-      id: '3',
-      orderNumber: 'ORD-2024-003',
-      date: '2024-11-05',
-      status: 'delivered',
-      total: 245.00,
-      itemCount: 5,
-      trackingNumber: 'TRK987654321GB',
-    },
-    {
-      id: '4',
-      orderNumber: 'ORD-2024-004',
-      date: '2024-10-28',
-      status: 'delivered',
-      total: 67.50,
-      itemCount: 2,
-    },
-    {
-      id: '5',
-      orderNumber: 'ORD-2024-005',
-      date: '2024-10-15',
-      status: 'cancelled',
-      total: 150.00,
-      itemCount: 4,
-    },
-  ];
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
+  const [allOrders, setAllOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  // Signed-out visitors go to the login page.
+  useEffect(() => {
+    if (!isLoading && !user) router.replace('/login');
+  }, [isLoading, user, router]);
+
+  useEffect(() => {
+    if (!user) return;
+    apiClient
+      .getMyOrders()
+      .then(setAllOrders)
+      .catch(() => setLoadError('We could not load your orders. Please refresh the page.'))
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   const filteredOrders = allOrders.filter((order) => {
     if (filter === 'active') {
@@ -266,7 +242,7 @@ export default function OrdersPage() {
 
                       <div className="flex flex-col gap-2 w-full sm:w-auto">
                         <Link
-                          href={`/dashboard/orders/${order.id}`}
+                          href="/dashboard/orders"
                           className="inline-flex items-center justify-center px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors font-medium text-center"
                         >
                           View Details
@@ -287,10 +263,16 @@ export default function OrdersPage() {
                 </div>
               ))}
 
-              {filteredOrders.length === 0 && (
+              {loadError && (
+                <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{loadError}</div>
+              )}
+              {loading && !loadError && (
+                <div className="bg-white rounded-lg shadow-sm p-12 text-center text-neutral-dark">Loading your orders…</div>
+              )}
+              {!loading && !loadError && filteredOrders.length === 0 && (
                 <div className="bg-white rounded-lg shadow-sm p-12 text-center">
                   <div className="text-neutral-dark mb-4">
-                    No orders found in this category
+                    {allOrders.length === 0 ? "You haven't placed any orders yet" : 'No orders found in this category'}
                   </div>
                   <Link
                     href="/products"

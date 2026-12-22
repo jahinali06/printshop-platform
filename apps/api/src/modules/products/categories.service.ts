@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Category, Prisma } from '@printshop/database';
+import { Category, Prisma } from '@printbaskets/database';
 import { PrismaService } from '../../common/prisma.service';
 
 @Injectable()

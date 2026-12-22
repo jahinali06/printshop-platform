@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,11 +15,12 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Redirect if already authenticated
-  if (isAuthenticated) {
-    router.push('/dashboard');
-    return null;
-  }
+  // Redirect if already signed in (in an effect: React does not allow navigating while drawing the page)
+  useEffect(() => {
+    if (isAuthenticated) router.replace('/dashboard');
+  }, [isAuthenticated, router]);
+
+  if (isAuthenticated) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,7 +48,7 @@ export default function LoginPage() {
             Welcome Back
           </h1>
           <p className="text-gray-600">
-            Sign in to your PrintShop account
+            Sign in to your PrintBaskets account
           </p>
         </div>
 
@@ -103,6 +104,14 @@ export default function LoginPage() {
               Sign In
             </Button>
           </form>
+
+          {/* New customers: make the sign-up page easy to find */}
+          <div className="mt-6 border-t border-gray-200 pt-6 text-center">
+            <p className="mb-3 text-sm text-gray-600">New to PrintBaskets?</p>
+            <Button asChild variant="outline" size="lg" className="w-full">
+              <Link href="/register">Create an account</Link>
+            </Button>
+          </div>
 
           <div className="mt-6">
             <div className="relative">

@@ -3,7 +3,12 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { useCart } from '@/contexts/cart-context';
+import { Pencil } from 'lucide-react';
+import { useCart, type CartItem } from '@/contexts/cart-context';
+
+/** Opens the product with this item's choices filled in (items added before editing existed just open the product). */
+const editHref = (item: CartItem) =>
+  item.config ? `/products/${item.slug}?edit=${encodeURIComponent(item.id)}` : `/products/${item.slug}`;
 
 export default function CartPage() {
   const { items, subtotal, updateQuantity, removeItem } = useCart();
@@ -50,20 +55,20 @@ export default function CartPage() {
                   <CardContent className="p-6">
                     <div className="flex gap-6">
                       {/* Product Image */}
-                      <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Link href={editHref(item)} aria-label={`Edit ${item.name}`} className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
                         {item.image ? (
                           <img src={item.image} alt={item.name} className="w-full h-full object-cover rounded-lg" />
                         ) : (
                           <span className="text-3xl opacity-20">📄</span>
                         )}
-                      </div>
+                      </Link>
 
                       {/* Product Info */}
                       <div className="flex-1">
                         <div className="flex justify-between items-start mb-2">
                           <div>
                             <h3 className="font-heading text-lg font-semibold text-gray-900">
-                              {item.name}
+                              <Link href={editHref(item)} className="hover:text-primary">{item.name}</Link>
                             </h3>
                             <p className="text-sm text-gray-500">SKU: {item.sku}</p>
                           </div>
@@ -84,6 +89,13 @@ export default function CartPage() {
                               <span className="font-medium capitalize">{key}:</span> {value}
                             </div>
                           ))}
+                          <Link
+                            href={editHref(item)}
+                            className="mt-2 inline-flex items-center gap-1.5 font-medium text-primary hover:text-primary-dark"
+                          >
+                            <Pencil className="h-4 w-4" />
+                            {item.config ? 'Edit options' : 'View product'}
+                          </Link>
                         </div>
 
                         {/* Price and Quantity */}

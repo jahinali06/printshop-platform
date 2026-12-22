@@ -1,5 +1,5 @@
 {
-  "name": "@printshop/database",
+  "name": "@printbaskets/database",
   "version": "1.0.0",
   "main": "./index.ts",
   "types": "./index.ts",
@@ -9,7 +9,8 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:sync-catalogue": "tsx scripts/sync-catalogue.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.8.0"

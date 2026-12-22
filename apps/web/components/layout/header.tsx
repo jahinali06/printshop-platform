@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Menu, X, ShoppingCart, User, Search, LogOut } from 'lucide-react';
 import { NAV_LINKS } from '@/lib/constants';
+import { CATEGORIES } from '@/lib/catalogue/products';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/contexts/cart-context';
 import { useAuth } from '@/contexts/auth-context';
@@ -24,7 +25,7 @@ export function Header() {
               <span className="text-white font-bold text-xl">P</span>
             </div>
             <span className="font-heading font-bold text-xl text-gray-900 hidden sm:block">
-              PrintShop
+              PrintBaskets
             </span>
           </Link>
 
@@ -144,17 +145,17 @@ export function Header() {
             >
               <ShoppingCart className="w-5 h-5 text-gray-700" />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-accent text-white text-xs font-bold rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-accent text-primary-dark text-xs font-bold rounded-full flex items-center justify-center">
                   {itemCount}
                 </span>
               )}
             </Link>
 
-            {/* Get Started Button (Desktop) */}
+            {/* Create account button (desktop) */}
             {!isAuthenticated && (
               <div className="hidden lg:block">
                 <Button asChild size="sm">
-                  <Link href="/register">Get Started</Link>
+                  <Link href="/register">Create account</Link>
                 </Button>
               </div>
             )}
@@ -216,7 +217,7 @@ export function Header() {
                 </Link>
                 <Button asChild className="w-full">
                   <Link href="/register" onClick={() => setMobileMenuOpen(false)}>
-                    Get Started
+                    Create an account
                   </Link>
                 </Button>
               </div>
@@ -224,6 +225,22 @@ export function Header() {
           </div>
         )}
       </div>
+
+      {/* Category bar */}
+      <nav aria-label="Product categories" className="border-t border-gray-200 bg-gray-50">
+        <div className="container mx-auto max-w-7xl overflow-x-auto px-6">
+          <ul className="flex min-w-max items-center gap-6 py-3 text-sm font-semibold text-gray-800 lg:justify-center">
+            <li>
+              <Link href="/products" className="whitespace-nowrap hover:text-primary">All products</Link>
+            </li>
+            {CATEGORIES.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/categories/${c.slug}`} className="whitespace-nowrap hover:text-primary">{c.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
     </header>
   );
 }

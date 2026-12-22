@@ -6,8 +6,10 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Direct (non-pooled) connection used for schema changes; same as DATABASE_URL for the local database.
+  directUrl = env("DIRECT_URL")
 }
 
 // ============================================================================

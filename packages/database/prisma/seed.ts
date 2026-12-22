@@ -10,10 +10,10 @@ async function main() {
   console.log('Creating admin user...');
   const hashedPassword = await bcrypt.hash('admin123', 10);
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@printshop.com' },
+    where: { email: 'admin@printbaskets.co.uk' },
     update: {},
     create: {
-      email: 'admin@printshop.com',
+      email: 'admin@printbaskets.co.uk',
       password: hashedPassword,
       firstName: 'Admin',
       lastName: 'User',
@@ -532,7 +532,7 @@ async function main() {
 
   console.log('✅ Database seeding completed!');
   console.log(`\n📊 Summary:`);
-  console.log(`- 1 admin user created (admin@printshop.com / admin123)`);
+  console.log(`- 1 admin user created (admin@printbaskets.co.uk / admin123)`);
   console.log(`- ${categories.length} categories created`);
   console.log(`- 6 products created with options`);
   console.log(`- 1 supplier created with product mappings`);

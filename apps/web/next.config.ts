@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  transpilePackages: ["@printshop/database"],
+  transpilePackages: ["@printbaskets/database"],
   images: {
     remotePatterns: [
       {
