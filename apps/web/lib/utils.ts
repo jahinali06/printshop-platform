@@ -62,3 +62,10 @@ export function slugify(text: string): string {
     .replace(/^-+/, "")
     .replace(/-+$/, "");
 }
+
+/**
+ * Turn a heading into an id for in-page links, e.g. "Folded leaflets" -> "folded-leaflets"
+ */
+export function slugId(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}

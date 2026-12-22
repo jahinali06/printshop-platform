@@ -1,3 +1,5 @@
+import { CATEGORIES } from "@/lib/catalogue/products";
+
 /**
  * Product Categories
  */
@@ -69,9 +71,9 @@ export const NAV_LINKS = [
   {
     title: 'Products',
     href: '/products',
-    children: PRODUCT_CATEGORIES.map(cat => ({
+    children: CATEGORIES.map(cat => ({
       title: cat.name,
-      href: `/products/${cat.slug}`,
+      href: `/categories/${cat.slug}`,
       description: cat.description,
     })),
   },

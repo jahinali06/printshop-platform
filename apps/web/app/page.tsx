@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
-import { PRODUCT_CATEGORIES } from '@/lib/constants';
+import { CATEGORIES } from '@/lib/catalogue/products';
 
 export default function HomePage() {
   return (
@@ -46,19 +45,17 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {PRODUCT_CATEGORIES.map((category) => (
+            {CATEGORIES.map((category) => (
               <Link
-                key={category.id}
-                href={`/products/${category.slug}`}
+                key={category.slug}
+                href={`/categories/${category.slug}`}
                 className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all border border-gray-200 hover:border-primary"
               >
                 <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
-                  <Image
+                  <img
                     src={category.image}
                     alt={category.name}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <div className="p-6">

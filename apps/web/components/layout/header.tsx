@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Menu, X, ShoppingCart, User, Search, LogOut } from 'lucide-react';
 import { NAV_LINKS } from '@/lib/constants';
+import { CATEGORIES } from '@/lib/catalogue/products';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/contexts/cart-context';
 import { useAuth } from '@/contexts/auth-context';
@@ -224,6 +225,22 @@ export function Header() {
           </div>
         )}
       </div>
+
+      {/* Category bar */}
+      <nav aria-label="Product categories" className="border-t border-gray-200 bg-gray-50">
+        <div className="container mx-auto max-w-7xl overflow-x-auto px-6">
+          <ul className="flex min-w-max items-center gap-6 py-3 text-sm font-semibold text-gray-800 lg:justify-center">
+            <li>
+              <Link href="/products" className="whitespace-nowrap hover:text-primary">All products</Link>
+            </li>
+            {CATEGORIES.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/categories/${c.slug}`} className="whitespace-nowrap hover:text-primary">{c.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
     </header>
   );
 }

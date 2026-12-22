@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { mockUser } from '@/lib/mock-data';
+import { apiClient, type AuthUser } from '@/lib/api-client';
 
 interface User {
   id: string;
@@ -29,98 +29,96 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+/** The API may leave names empty; the pages expect strings. */
+const toUser = (u: AuthUser): User => ({
+  id: u.id,
+  email: u.email,
+  firstName: u.firstName ?? '',
+  lastName: u.lastName ?? '',
+  role: u.role,
+});
+
+/**
+ * Signs people in against the PrintBaskets API (which checks the database).
+ * The user is kept in localStorage so the header shows them straight away, and is
+ * re-checked with the API on load; an expired login is renewed with the refresh token.
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load user from localStorage on mount
-  useEffect(() => {
-    const loadUser = async () => {
-      const storedUser = localStorage.getItem('user');
+  const keep = (u: AuthUser) => {
+    const next = toUser(u);
+    setUser(next);
+    localStorage.setItem('user', JSON.stringify(next));
+  };
 
-      if (storedUser) {
+  const logout = () => {
+    apiClient.logout();
+    localStorage.removeItem('mock_token'); // left over from the old demo login
+    setUser(null);
+  };
+
+  /** Asks the API who is signed in, renewing the login once if it has expired. */
+  const refreshUser = async () => {
+    if (!apiClient.getToken()) return;
+    try {
+      keep(await apiClient.getCurrentUser());
+    } catch (error) {
+      const status = (error as { status?: number }).status;
+      const refresh = apiClient.getRefreshToken();
+      if (status === 401 && refresh) {
         try {
-          setUser(JSON.parse(storedUser));
-        } catch (error) {
-          console.error('Failed to parse stored user:', error);
-          localStorage.removeItem('user');
+          await apiClient.refreshToken(refresh);
+          keep(await apiClient.getCurrentUser());
+          return;
+        } catch {
+          /* fall through to sign out */
         }
       }
+      // Only sign out when the API says the login is no longer valid, not when it is unreachable.
+      if (status === 401 || status === 404) logout();
+    }
+  };
 
+  useEffect(() => {
+    const load = async () => {
+      const stored = localStorage.getItem('user');
+      if (stored && apiClient.getToken()) {
+        try {
+          setUser(JSON.parse(stored));
+        } catch {
+          localStorage.removeItem('user');
+        }
+        await refreshUser();
+      } else if (stored) {
+        // A user saved by the old demo login, with no real token: clear it.
+        localStorage.removeItem('user');
+        localStorage.removeItem('mock_token');
+      }
       setIsLoading(false);
     };
-
-    loadUser();
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const login = async (email: string, password: string) => {
     try {
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 800));
-
-      // Mock authentication - check against mockUser
-      if (email === mockUser.email && password === 'admin123') {
-        const user = {
-          id: mockUser.id,
-          email: mockUser.email,
-          firstName: mockUser.firstName,
-          lastName: mockUser.lastName,
-          role: mockUser.role
-        };
-
-        setUser(user);
-        localStorage.setItem('user', JSON.stringify(user));
-        localStorage.setItem('mock_token', 'mock-jwt-token');
-      } else {
-        throw new Error('Invalid email or password');
-      }
+      const res = await apiClient.login(email, password);
+      keep(res.user);
     } catch (error) {
-      throw error;
+      const status = (error as { status?: number }).status;
+      throw new Error(status === 401 ? 'Invalid email or password' : (error as Error).message || 'Could not sign in. Please try again.');
     }
   };
 
-  const register = async (data: {
-    email: string;
-    password: string;
-    firstName: string;
-    lastName: string;
-  }) => {
+  const register = async (data: { email: string; password: string; firstName: string; lastName: string }) => {
     try {
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 800));
-
-      const user = {
-        id: 'user-' + Date.now(),
-        email: data.email,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        role: 'CUSTOMER'
-      };
-
-      setUser(user);
-      localStorage.setItem('user', JSON.stringify(user));
-      localStorage.setItem('mock_token', 'mock-jwt-token');
+      const res = await apiClient.register(data);
+      keep(res.user);
     } catch (error) {
-      throw error;
-    }
-  };
-
-  const logout = () => {
-    localStorage.removeItem('user');
-    localStorage.removeItem('mock_token');
-    setUser(null);
-  };
-
-  const refreshUser = async () => {
-    // For mock data, just reload from localStorage
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (error) {
-        console.error('Failed to refresh user:', error);
-        logout();
-      }
+      const status = (error as { status?: number }).status;
+      throw new Error(status === 409 ? 'An account with this email already exists' : (error as Error).message || 'Could not create your account. Please try again.');
     }
   };
 

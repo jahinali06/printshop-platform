@@ -1,0 +1,193 @@
+[
+ {
+  "name": "classic-flyers",
+  "top": "#fbf6ee",
+  "bottom": "#e9dcc8"
+ },
+ {
+  "name": "eco-flyers",
+  "top": "#eef2e8",
+  "bottom": "#c9d4bd"
+ },
+ {
+  "name": "half-fold-leaflets",
+  "top": "#ffffff",
+  "bottom": "#e4e4e4"
+ },
+ {
+  "name": "tri-fold-leaflets",
+  "top": "#f4f6f8",
+  "bottom": "#d5dbe2"
+ },
+ {
+  "name": "z-fold-leaflets",
+  "top": "#f7efe0",
+  "bottom": "#dcc7a3"
+ },
+ {
+  "name": "roll-fold-leaflets",
+  "top": "#efe9e3",
+  "bottom": "#cfc3b6"
+ },
+ {
+  "name": "silk-leaflets",
+  "top": "#3a3a3e",
+  "bottom": "#141416",
+  "dark": true,
+  "marble": false
+ },
+ {
+  "name": "gloss-leaflets",
+  "top": "#2e3954",
+  "bottom": "#121828",
+  "dark": true,
+  "marble": false
+ },
+ {
+  "name": "uncoated-leaflets",
+  "top": "#f5f1ea",
+  "bottom": "#ddd4c6",
+  "poly": [
+   [
+    402,
+    430
+   ],
+   [
+    690,
+    398
+   ],
+   [
+    770,
+    370
+   ],
+   [
+    1075,
+    372
+   ],
+   [
+    1165,
+    430
+   ],
+   [
+    1165,
+    858
+   ],
+   [
+    800,
+    928
+   ],
+   [
+    680,
+    862
+   ],
+   [
+    548,
+    748
+   ],
+   [
+    402,
+    560
+   ]
+  ]
+ },
+ {
+  "name": "recycled-leaflets",
+  "top": "#efe6d6",
+  "bottom": "#d2c1a3",
+  "poly": [
+   [
+    455,
+    698
+   ],
+   [
+    650,
+    410
+   ],
+   [
+    1162,
+    498
+   ],
+   [
+    1160,
+    560
+   ],
+   [
+    985,
+    935
+   ],
+   [
+    365,
+    935
+   ],
+   [
+    365,
+    812
+   ]
+  ]
+ },
+ {
+  "name": "smooth-card-leaflets",
+  "top": "#f1f1f1",
+  "bottom": "#cfcfd2",
+  "marble": false,
+  "poly": [
+   [
+    440,
+    452
+   ],
+   [
+    598,
+    358
+   ],
+   [
+    912,
+    370
+   ],
+   [
+    1058,
+    420
+   ],
+   [
+    986,
+    906
+   ],
+   [
+    456,
+    856
+   ],
+   [
+    462,
+    610
+   ]
+  ]
+ },
+ {
+  "name": "natural-paper-leaflets",
+  "top": "#f3ecdc",
+  "bottom": "#d8cba9"
+ },
+ {
+  "name": "agri-waste-paper-leaflets",
+  "top": "#eceee0",
+  "bottom": "#c8cba8"
+ },
+ {
+  "name": "metallic-leaflets",
+  "top": "#24423a",
+  "bottom": "#0c1a17",
+  "dark": true,
+  "marble": false
+ },
+ {
+  "name": "pearl-leaflets",
+  "top": "#f9eef0",
+  "bottom": "#e6cfd4",
+  "marble": false
+ },
+ {
+  "name": "synthetic-paper-leaflets",
+  "top": "#eef5f8",
+  "bottom": "#c9dde6",
+  "marble": false
+ }
+]

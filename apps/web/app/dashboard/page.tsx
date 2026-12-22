@@ -1,7 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/auth-context';
+import { apiClient, type AccountSummary } from '@/lib/api-client';
 
 interface Order {
   id: string;
@@ -28,47 +31,36 @@ const statusColors = {
 };
 
 export default function DashboardPage() {
-  // Mock data - will be replaced with real API calls
-  const user = {
-    firstName: 'John',
-    lastName: 'Doe',
-    email: 'john.doe@example.com',
-    joinedDate: '2024-01-15',
-  };
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
+  const [summary, setSummary] = useState<AccountSummary | null>(null);
+  const [loadError, setLoadError] = useState('');
+
+  // Signed-out visitors go to the login page.
+  useEffect(() => {
+    if (!isLoading && !user) router.replace('/login');
+  }, [isLoading, user, router]);
+
+  useEffect(() => {
+    if (!user) return;
+    apiClient
+      .getAccountSummary()
+      .then(setSummary)
+      .catch(() => setLoadError('We could not load your account details. Please refresh the page.'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  if (isLoading || !user) {
+    return <div className="min-h-screen bg-neutral-light flex items-center justify-center text-neutral-dark">Loading your account…</div>;
+  }
 
   const stats: UserStats = {
-    totalOrders: 12,
-    activeOrders: 2,
-    totalSpent: 1245.80,
-    savedDesigns: 5,
+    totalOrders: summary?.totalOrders ?? 0,
+    activeOrders: summary?.activeOrders ?? 0,
+    totalSpent: summary?.totalSpent ?? 0,
+    savedDesigns: summary?.savedDesigns ?? 0,
   };
-
-  const recentOrders: Order[] = [
-    {
-      id: '1',
-      orderNumber: 'ORD-2024-001',
-      date: '2024-11-15',
-      status: 'processing',
-      total: 125.50,
-      itemCount: 3,
-    },
-    {
-      id: '2',
-      orderNumber: 'ORD-2024-002',
-      date: '2024-11-10',
-      status: 'delivered',
-      total: 89.99,
-      itemCount: 1,
-    },
-    {
-      id: '3',
-      orderNumber: 'ORD-2024-003',
-      date: '2024-11-05',
-      status: 'delivered',
-      total: 245.00,
-      itemCount: 5,
-    },
-  ];
+  const recentOrders: Order[] = summary?.recentOrders ?? [];
 
   return (
     <div className="min-h-screen bg-neutral-light">
@@ -79,7 +71,7 @@ export default function DashboardPage() {
             My Account
           </h1>
           <p className="text-neutral-dark mt-1">
-            Welcome back, {user.firstName}!
+            Welcome back{user.firstName ? `, ${user.firstName}` : ''}!
           </p>
         </div>
       </div>
@@ -130,30 +122,33 @@ export default function DashboardPage() {
 
           {/* Main Content */}
           <main className="lg:col-span-3">
+            {loadError && (
+              <div className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{loadError}</div>
+            )}
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="text-sm text-neutral-dark mb-1">Total Orders</div>
                 <div className="font-heading text-3xl font-bold text-primary">
-                  {stats.totalOrders}
+                  {summary ? stats.totalOrders : '–'}
                 </div>
               </div>
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="text-sm text-neutral-dark mb-1">Active Orders</div>
                 <div className="font-heading text-3xl font-bold text-primary">
-                  {stats.activeOrders}
+                  {summary ? stats.activeOrders : '–'}
                 </div>
               </div>
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="text-sm text-neutral-dark mb-1">Total Spent</div>
                 <div className="font-heading text-3xl font-bold text-primary-dark">
-                  Â£{stats.totalSpent.toFixed(2)}
+                  {summary ? `£${stats.totalSpent.toFixed(2)}` : '–'}
                 </div>
               </div>
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="text-sm text-neutral-dark mb-1">Saved Designs</div>
                 <div className="font-heading text-3xl font-bold text-secondary">
-                  {stats.savedDesigns}
+                  {summary ? stats.savedDesigns : '–'}
                 </div>
               </div>
             </div>
@@ -168,7 +163,7 @@ export default function DashboardPage() {
                   href="/dashboard/orders"
                   className="text-primary hover:text-primary-dark font-medium transition-colors"
                 >
-                  View All â†’
+                  View All →
                 </Link>
               </div>
 
@@ -198,18 +193,18 @@ export default function DashboardPage() {
                             month: 'long',
                             year: 'numeric',
                           })}
-                          {' â€¢ '}
+                          {' • '}
                           {order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
                         <div className="text-right">
                           <div className="font-semibold text-primary-dark">
-                            Â£{order.total.toFixed(2)}
+                            £{order.total.toFixed(2)}
                           </div>
                         </div>
                         <Link
-                          href={`/dashboard/orders/${order.id}`}
+                          href="/dashboard/orders"
                           className="inline-flex items-center justify-center px-4 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-all font-medium"
                         >
                           View Order
@@ -220,7 +215,7 @@ export default function DashboardPage() {
                 ))}
               </div>
 
-              {recentOrders.length === 0 && (
+              {summary && recentOrders.length === 0 && (
                 <div className="text-center py-12">
                   <div className="text-neutral-dark mb-4">
                     You haven't placed any orders yet

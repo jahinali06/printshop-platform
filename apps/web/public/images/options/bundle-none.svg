@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><filter id="tileMarble" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="turbulence" baseFrequency="0.011 0.022" numOctaves="4" seed="3" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="a"/>
+  <feComponentTransfer in="a" result="v"><feFuncA type="table" tableValues="0.7 0.4 0.1 0 0 0 0 0 0 0 0 0"/></feComponentTransfer>
+  <feFlood flood-color="#b8955a" result="vc"/><feComposite in="vc" in2="v" operator="in" result="veins"/>
+  <feFlood flood-color="#f3eee6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="veins"/></feMerge>
+</filter><linearGradient id="tileSun" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0.05"/></linearGradient></defs>
+<rect width="200" height="200" filter="url(#tileMarble)"/><rect width="200" height="200" fill="url(#tileSun)"/>
+      <g transform="rotate(-18 100 110)">
+        <rect x="62" y="52" width="76" height="104" fill="#fff" stroke="#d6d3d1"/>
+        <rect x="62" y="52" width="76" height="38" fill="#16130f"/>
+        <rect x="62" y="90" width="76" height="3" fill="#c8a45d"/>
+      </g>
+      <g transform="rotate(-6 100 110)">
+        <rect x="62" y="54" width="76" height="104" fill="#fff" stroke="#d6d3d1"/>
+        <rect x="62" y="54" width="76" height="38" fill="#16130f"/>
+        <rect x="62" y="92" width="76" height="3" fill="#c8a45d"/>
+      </g>
+      <g transform="rotate(6 100 110)">
+        <rect x="62" y="56" width="76" height="104" fill="#fff" stroke="#d6d3d1"/>
+        <rect x="62" y="56" width="76" height="38" fill="#16130f"/>
+        <rect x="62" y="94" width="76" height="3" fill="#c8a45d"/>
+      </g>
+      <g transform="rotate(18 100 110)">
+        <rect x="62" y="58" width="76" height="104" fill="#fff" stroke="#d6d3d1"/>
+        <rect x="62" y="58" width="76" height="38" fill="#16130f"/>
+        <rect x="62" y="96" width="76" height="3" fill="#c8a45d"/>
+      </g></svg>

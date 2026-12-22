@@ -4,8 +4,42 @@
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
+export interface AuthUser {
+  id: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  role: string;
+}
+
+export interface AccountOrder {
+  id: string;
+  orderNumber: string;
+  date: string;
+  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  total: number;
+  itemCount: number;
+  trackingNumber?: string;
+  estimatedDelivery?: string;
+}
+
+export interface AccountSummary {
+  memberSince: string;
+  totalOrders: number;
+  activeOrders: number;
+  totalSpent: number;
+  savedDesigns: number;
+  recentOrders: AccountOrder[];
+}
+
+interface AuthResponse {
+  user: AuthUser;
+  accessToken: string;
+  refreshToken: string;
+}
+
 interface ApiError {
-  message: string;
+  message: string | string[];
   statusCode: number;
   error?: string;
 }
@@ -34,6 +68,16 @@ class ApiClient {
     }
   }
 
+  /** Keeps the access token for API calls and the refresh token for staying signed in. */
+  private saveTokens(t: { accessToken: string; refreshToken: string }) {
+    this.setToken(t.accessToken);
+    if (typeof window !== 'undefined') localStorage.setItem('refresh_token', t.refreshToken);
+  }
+
+  getRefreshToken(): string | null {
+    return typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
+  }
+
   getToken(): string | null {
     return this.token;
   }
@@ -44,9 +88,9 @@ class ApiClient {
   ): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
 
-    const headers: HeadersInit = {
+    const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      ...options.headers,
+      ...(options.headers as Record<string, string> | undefined),
     };
 
     if (this.token) {
@@ -70,7 +114,9 @@ class ApiClient {
 
       if (!response.ok) {
         const error: ApiError = data;
-        throw new Error(error.message || 'An error occurred');
+        // Validation errors come back as a list of messages.
+        const message = Array.isArray(error.message) ? error.message.join('. ') : error.message;
+        throw Object.assign(new Error(message || 'An error occurred'), { status: response.status });
       }
 
       return data as T;
@@ -84,14 +130,14 @@ class ApiClient {
 
   // Authentication
   async login(email: string, password: string) {
-    const response = await this.request<{ access_token: string; refresh_token: string; user: any }>(
+    const response = await this.request<AuthResponse>(
       '/api/auth/login',
       {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       }
     );
-    this.setToken(response.access_token);
+    this.saveTokens(response);
     return response;
   }
 
@@ -101,26 +147,26 @@ class ApiClient {
     firstName: string;
     lastName: string;
   }) {
-    const response = await this.request<{ access_token: string; refresh_token: string; user: any }>(
+    const response = await this.request<AuthResponse>(
       '/api/auth/register',
       {
         method: 'POST',
         body: JSON.stringify(data),
       }
     );
-    this.setToken(response.access_token);
+    this.saveTokens(response);
     return response;
   }
 
   async refreshToken(refreshToken: string) {
-    const response = await this.request<{ access_token: string; refresh_token: string }>(
+    const response = await this.request<{ accessToken: string; refreshToken: string }>(
       '/api/auth/refresh',
       {
         method: 'POST',
-        body: JSON.stringify({ refresh_token: refreshToken }),
+        body: JSON.stringify({ refreshToken }),
       }
     );
-    this.setToken(response.access_token);
+    this.saveTokens(response);
     return response;
   }
 
@@ -235,10 +281,27 @@ class ApiClient {
     return this.request<any>('/api/users/me');
   }
 
-  async updateCurrentUser(data: any) {
+  async updateCurrentUser(data: { firstName?: string; lastName?: string; phone?: string }) {
     return this.request<any>('/api/users/me', {
-      method: 'PUT',
+      method: 'PATCH',
       body: JSON.stringify(data),
+    });
+  }
+
+  /** Dashboard numbers plus the 3 newest orders of the signed-in customer. */
+  async getAccountSummary() {
+    return this.request<AccountSummary>('/api/users/me/summary');
+  }
+
+  /** All orders of the signed-in customer, newest first. */
+  async getMyOrders() {
+    return this.request<AccountOrder[]>('/api/users/me/orders');
+  }
+
+  async changePassword(currentPassword: string, newPassword: string) {
+    return this.request<{ success: boolean }>('/api/users/me/password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
     });
   }
 
